@@ -1,3 +1,5 @@
+<p align="right"><b>English</b> · <a href="README.ru.md"><b>Русский</b></a></p>
+
 <p align="center"><img src="img/banner.png" alt="ULTRASAM" width="100%"></p>
 
 <h3 align="center">You are V1. The hordes are Sam's.</h3>
@@ -7,8 +9,7 @@ A free gameplay overhaul for <b>Serious Sam Classic: The Second Encounter</b><br
 <a href="../../releases/latest"><b>Download</b></a> ·
 <a href="#install">Install</a> ·
 <a href="#controls">Controls</a> ·
-<a href="TECHNIQUES.md">Techniques</a> ·
-<a href="README.ru.md">По-русски</a>
+<a href="TECHNIQUES.md">Techniques</a>
 </p>
 
 UltraSam puts ULTRAKILL's player into a shooter from 2002. The levels, the enemies and the size of the fights are still

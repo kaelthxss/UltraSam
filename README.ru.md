@@ -1,3 +1,5 @@
+<p align="right"><a href="README.md"><b>English</b></a> · <b>Русский</b></p>
+
 <p align="center"><img src="img/banner.png" alt="ULTRASAM" width="100%"></p>
 
 <h3 align="center">Ты — V1. А орды — Сэма.</h3>
@@ -7,8 +9,7 @@
 <a href="../../releases/latest"><b>Скачать</b></a> ·
 <a href="#установка">Установка</a> ·
 <a href="#управление">Управление</a> ·
-<a href="TECHNIQUES.ru.md">Техники</a> ·
-<a href="README.md">English</a>
+<a href="TECHNIQUES.ru.md">Техники</a>
 </p>
 
 UltraSam сажает игрока из ULTRAKILL в шутер 2002 года. Уровни, враги и размах драк остались от Serious Sam. Движение,
