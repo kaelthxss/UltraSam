@@ -1,0 +1,15 @@
+# what the builds make
+plugin/build/
+plugin/dist/
+dist/
+__pycache__/
+*.pyc
+
+# nobody's game files here, ever
+*.gro
+*.mdl
+*.tex
+*.wav
+*.ogg
+*.bundle
+*.assets

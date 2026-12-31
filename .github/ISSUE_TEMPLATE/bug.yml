@@ -1,0 +1,33 @@
+name: Something broke / Что-то сломалось
+description: A bug in UltraSam. Write in English or in Russian.
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened / Что случилось
+      description: What you were doing and what you saw. / Что ты делал и что увидел.
+    validations:
+      required: true
+  - type: input
+    id: level
+    attributes:
+      label: Level / Уровень
+      placeholder: The Grand Cathedral, right after the gate
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: UltraSam's version / Версия UltraSam
+      placeholder: "1.0"
+    validations:
+      required: true
+  - type: textarea
+    id: log
+    attributes:
+      label: SeriousSam_Custom.log
+      description: >-
+        Drag the file here from the game's folder before you start the game again: each start writes it anew. If it is about the frame rate,
+        add Mods\UltraSam\Strazh.txt. / Перетащи сюда файл из папки игры до следующего запуска: каждый запуск пишет его заново.
+        Если дело в FPS, добавь Mods\UltraSam\Strazh.txt.

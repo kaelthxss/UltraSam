@@ -1,0 +1,3 @@
+[submodule "SeriousBridge"]
+	path = SeriousBridge
+	url = https://github.com/animeliodas/SeriousBridge.git

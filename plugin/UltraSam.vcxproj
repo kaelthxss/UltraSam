@@ -1,0 +1,227 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project DefaultTargets="Build" ToolsVersion="17.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <ItemGroup Label="ProjectConfigurations">
+    <ProjectConfiguration Include="Release_TSE107|Win32">
+      <Configuration>Release_TSE107</Configuration>
+      <Platform>Win32</Platform>
+    </ProjectConfiguration>
+  </ItemGroup>
+  <ItemGroup>
+    <ClInclude Include="Source\StdH.h" />
+    <ClInclude Include="Source\Game\SamGame.h" />
+    <ClInclude Include="Source\Game\Items.h" />
+    <ClInclude Include="Source\Game\Switches.h" />
+    <ClInclude Include="Source\Game\Skips.h" />
+    <ClInclude Include="Source\Game\LevelStats.h" />
+    <ClInclude Include="Source\Game\Checkpoints.h" />
+    <ClInclude Include="Source\Game\Saves.h" />
+    <ClInclude Include="Source\Game\EvenLerp.h" />
+    <ClInclude Include="Source\Speed\ShadowsAhead.h" />
+    <ClInclude Include="Source\Speed\Helper.h" />
+    <ClInclude Include="Source\Speed\RayGrid.h" />
+    <ClInclude Include="Source\Game\Strazh.h" />
+    <ClInclude Include="Source\Game\OutOfBounds.h" />
+    <ClInclude Include="Source\Game\SavedSettings.h" />
+    <ClInclude Include="Source\Movement\UsRules.h" />
+    <ClInclude Include="Source\Movement\UkRules.h" />
+    <ClInclude Include="Source\Movement\UsMove.h" />
+    <ClInclude Include="Source\Input\Keys.h" />
+    <ClInclude Include="Source\Input\Focus.h" />
+    <ClInclude Include="Source\Combat\Damage.h" />
+    <ClInclude Include="Source\Combat\Breakables.h" />
+    <ClInclude Include="Source\Combat\Bosses.h" />
+    <ClInclude Include="Source\Combat\Enemies.h" />
+    <ClInclude Include="Source\Combat\Knockback.h" />
+    <ClInclude Include="Source\Combat\EnemyShots.h" />
+    <ClInclude Include="Source\Game\SeriousCoop.h" />
+    <ClInclude Include="Source\Game\Heat.h" />
+    <ClInclude Include="Source\Game\Water.h" />
+    <ClInclude Include="Source\Combat\HitLog.h" />
+    <ClInclude Include="Source\Input\RawMouse.h" />
+    <ClInclude Include="Source\Speed\DepthReads.h" />
+    <ClInclude Include="Source\Speed\SamProfile.h" />
+    <ClInclude Include="Source\Speed\ShellVar.h" />
+    <ClInclude Include="Source\Speed\RealTime.h" />
+    <ClInclude Include="Source\Input\Aim.h" />
+    <ClInclude Include="Source\Feel\Feel.h" />
+    <ClInclude Include="Source\Death\Death.h" />
+    <ClInclude Include="Source\Doll\Doll.h" />
+    <ClInclude Include="Source\Weapons\GunRules.h" />
+    <ClInclude Include="Source\Weapons\UsWeapons.h" />
+    <ClInclude Include="Source\Weapons\Beams.h" />
+    <ClInclude Include="Source\Weapons\Coins.h" />
+    <ClInclude Include="Source\Weapons\Fist.h" />
+    <ClInclude Include="Source\Weapons\Hook.h" />
+    <ClInclude Include="Source\Feel\TimeStop.h" />
+    <ClInclude Include="Source\Combat\Blood.h" />
+    <ClInclude Include="Source\Combat\Crit.h" />
+    <ClInclude Include="Source\Feel\Lights.h" />
+    <ClInclude Include="Source\Feel\Music.h" />
+    <ClInclude Include="Source\Feel\PixelLook.h" />
+    <ClInclude Include="Source\Feel\MenuStyle.h" />
+    <ClInclude Include="Source\Weapons\Pickups.h" />
+    <ClInclude Include="Source\Weapons\DualWield.h" />
+    <ClInclude Include="Source\Weapons\Cannon.h" />
+    <ClInclude Include="Source\Weapons\Shotgun.h" />
+    <ClInclude Include="Source\Weapons\Usmd.h" />
+    <ClInclude Include="Source\Weapons\Rockets.h" />
+    <ClInclude Include="Source\Weapons\Sweep.h" />
+    <ClInclude Include="Source\Weapons\Gasoline.h" />
+    <ClInclude Include="Source\Weapons\Flamer.h" />
+    <ClInclude Include="Source\Weapons\Sharp.h" />
+    <ClInclude Include="Source\Weapons\Saw.h" />
+    <ClInclude Include="Source\Viewmodel\Clock.h" />
+    <ClInclude Include="Source\Viewmodel\Tga.h" />
+    <ClInclude Include="Source\Hud\Style.h" />
+    <ClInclude Include="Source\Hud\Hud.h" />
+    <ClInclude Include="Source\Hud\EndWindow.h" />
+    <ClInclude Include="Source\Feel\Particles.h" />
+    <ClInclude Include="Source\Feel\V1Body.h" />
+    <ClInclude Include="Source\Viewmodel\Viewmodel.h" />
+    <ClInclude Include="Source\Viewmodel\VmDraw.h" />
+  </ItemGroup>
+  <ItemGroup>
+    <ClCompile Include="Source\StdH.cpp">
+      <PrecompiledHeader>Create</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Source\Main.cpp" />
+    <ClCompile Include="Source\Perf.cpp" />
+    <ClCompile Include="Source\Movement\UsRules.cpp" />
+    <ClCompile Include="Source\Movement\UkRules.cpp" />
+    <ClCompile Include="Source\Movement\UsMove.cpp" />
+    <ClCompile Include="Source\Input\Keys.cpp" />
+    <ClCompile Include="Source\Input\Binds.cpp" />
+    <ClCompile Include="Source\Input\Focus.cpp" />
+    <ClCompile Include="Source\Combat\Damage.cpp" />
+    <ClCompile Include="Source\Combat\Breakables.cpp" />
+    <ClCompile Include="Source\Combat\Bosses.cpp" />
+    <ClCompile Include="Source\Weapons\Sweep.cpp" />
+    <ClCompile Include="Source\Combat\Enemies.cpp" />
+    <ClCompile Include="Source\Combat\Knockback.cpp" />
+    <ClCompile Include="Source\Combat\EnemyShots.cpp" />
+    <ClCompile Include="Source\Game\SeriousCoop.cpp" />
+    <ClCompile Include="Source\Game\Heat.cpp" />
+    <ClCompile Include="Source\Game\Water.cpp" />
+    <ClCompile Include="Source\Combat\HitLog.cpp" />
+    <ClCompile Include="Source\Input\RawMouse.cpp" />
+    <ClCompile Include="Source\Speed\DepthReads.cpp" />
+    <ClCompile Include="Source\Speed\SamProfile.cpp" />
+    <ClCompile Include="Source\Input\Aim.cpp" />
+    <ClCompile Include="Source\Combat\DamageDebug.cpp" />
+    <ClCompile Include="Source\Feel\Feel.cpp" />
+    <ClCompile Include="Source\Death\Death.cpp" />
+    <ClCompile Include="Source\Doll\Doll.cpp" />
+    <ClCompile Include="Source\Weapons\GunRules.cpp" />
+    <ClCompile Include="Source\Weapons\UsWeapons.cpp" />
+    <ClCompile Include="Source\Weapons\Beams.cpp" />
+    <ClCompile Include="Source\Weapons\Coins.cpp" />
+    <ClCompile Include="Source\Weapons\Usmd.cpp" />
+    <ClCompile Include="Source\Weapons\Fist.cpp" />
+    <ClCompile Include="Source\Weapons\Hook.cpp" />
+    <ClCompile Include="Source\Feel\TimeStop.cpp" />
+    <ClCompile Include="Source\Combat\Blood.cpp" />
+    <ClCompile Include="Source\Combat\Crit.cpp" />
+    <ClCompile Include="Source\Feel\Lights.cpp" />
+    <ClCompile Include="Source\Feel\Music.cpp" />
+    <ClCompile Include="Source\Feel\PixelLook.cpp" />
+    <ClCompile Include="Source\Feel\MenuStyle.cpp" />
+    <ClCompile Include="Source\Weapons\Pickups.cpp" />
+    <ClCompile Include="Source\Weapons\DualWield.cpp" />
+    <ClCompile Include="Source\Weapons\Shop.cpp" />
+    <ClCompile Include="Source\Weapons\Nailgun.cpp" />
+    <ClCompile Include="Source\Weapons\Rail.cpp" />
+    <ClCompile Include="Source\Weapons\Drill.cpp" />
+    <ClCompile Include="Source\Game\LevelName.cpp" />
+    <ClCompile Include="Source\Weapons\Hammer.cpp" />
+    <ClCompile Include="Source\Weapons\Flamer.cpp" />
+    <ClCompile Include="Source\Game\Items.cpp" />
+    <ClCompile Include="Source\Game\Switches.cpp" />
+    <ClCompile Include="Source\Game\Skips.cpp" />
+    <ClCompile Include="Source\Game\LevelStats.cpp" />
+    <ClCompile Include="Source\Game\Checkpoints.cpp" />
+    <ClCompile Include="Source\Game\Saves.cpp" />
+    <ClCompile Include="Source\Game\EvenLerp.cpp" />
+    <ClCompile Include="Source\Speed\ShadowsAhead.cpp" />
+    <ClCompile Include="Source\Speed\Helper.cpp" />
+    <ClCompile Include="Source\Speed\RayGrid.cpp" />
+    <ClCompile Include="Source\Game\Strazh.cpp" />
+    <ClCompile Include="Source\Game\OutOfBounds.cpp" />
+    <ClCompile Include="Source\Game\SavedSettings.cpp" />
+    <ClCompile Include="Source\Game\FirstRoom.cpp" />
+    <ClCompile Include="Source\Game\TubeFall.cpp" />
+    <ClCompile Include="Source\Weapons\Cannon.cpp" />
+    <ClCompile Include="Source\Weapons\Shotgun.cpp" />
+    <ClCompile Include="Source\Weapons\Rockets.cpp" />
+    <ClCompile Include="Source\Weapons\Gasoline.cpp" />
+    <ClCompile Include="Source\Weapons\Sharp.cpp" />
+    <ClCompile Include="Source\Weapons\Saw.cpp" />
+    <ClCompile Include="Source\Viewmodel\Clock.cpp" />
+    <ClCompile Include="Source\Weapons\Blast.cpp" />
+    <ClCompile Include="Source\Viewmodel\Tga.cpp" />
+    <ClCompile Include="Source\Hud\Style.cpp" />
+    <ClCompile Include="Source\Hud\Hud.cpp" />
+    <ClCompile Include="Source\Hud\EndWindow.cpp" />
+    <ClCompile Include="Source\Feel\Particles.cpp" />
+    <ClCompile Include="Source\Feel\Chunks.cpp" />
+    <ClCompile Include="Source\Feel\V1Body.cpp" />
+    <ClCompile Include="Source\Viewmodel\Viewmodel.cpp" />
+    <ClCompile Include="Source\Viewmodel\VmDraw.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+  </ItemGroup>
+  <PropertyGroup>
+    <!-- the SeriousBridge core (github.com/animeliodas/SeriousBridge): build.sh passes it; by default next to this repo -->
+    <SeriousBridgeDir Condition="'$(SeriousBridgeDir)' == ''">$(MSBuildThisFileDirectory)..\..\seriousbridge\</SeriousBridgeDir>
+  </PropertyGroup>
+  <PropertyGroup Label="Globals">
+    <ProjectGuid>{9B4E61D2-7C3A-4F5E-A8D1-2E6C0B7F4A93}</ProjectGuid>
+    <ProjectName>UltraSam</ProjectName>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.Default.props" />
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_TSE107|Win32'" Label="Configuration">
+    <UseOfMfc>false</UseOfMfc>
+    <PlatformToolset>v143</PlatformToolset>
+    <ConfigurationType>DynamicLibrary</ConfigurationType>
+    <CharacterSet>MultiByte</CharacterSet>
+  </PropertyGroup>
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.props" />
+  <ImportGroup Condition="'$(Configuration)|$(Platform)'=='Release_TSE107|Win32'" Label="PropertySheets">
+    <Import Project="$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props" Condition="exists('$(UserRootDir)\Microsoft.Cpp.$(Platform).user.props')" Label="LocalAppDataPlatform" />
+    <Import Project="$(SuperProjectDir)Includes\Properties\TSE107.props" />
+    <Import Project="$(SuperProjectDir)Properties\Common.props" />
+  </ImportGroup>
+  <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_TSE107|Win32'">
+    <LinkIncremental>false</LinkIncremental>
+    <IncludePath>$(SamEngineIncludes);$(SdkIncl);$(SuperProjectDir)Extras\XGizmo\..;$(ProjectDir)Source;$(ProjectDir)Source\Movement;$(ProjectDir)Source\Input;$(ProjectDir)Source\Speed;$(ProjectDir)Source\Combat;$(ProjectDir)Source\Game;$(ProjectDir)Source\Feel;$(ProjectDir)Source\Death;$(ProjectDir)Source\Doll;$(ProjectDir)Source\Weapons;$(ProjectDir)Source\Viewmodel;$(ProjectDir)Source\Hud;</IncludePath>
+    <LibraryPath>$(SamEngineLibraries);$(SuperProjectDir)Bin\$(Configuration);$(SdkLibs)</LibraryPath>
+    <OutDir>$(ProjectDir)dist\$(Configuration)\</OutDir>
+    <IntDir>$(ProjectDir)build\$(Configuration)\</IntDir>
+    <TargetName>UltraSam</TargetName>
+    <ExecutablePath>$(SdkExe)</ExecutablePath>
+  </PropertyGroup>
+  <ItemDefinitionGroup Condition="'$(Configuration)|$(Platform)'=='Release_TSE107|Win32'">
+    <ClCompile>
+      <RuntimeLibrary>MultiThreaded</RuntimeLibrary>
+      <Optimization>MaxSpeed</Optimization>
+      <WarningLevel>Level3</WarningLevel>
+      <IntrinsicFunctions>true</IntrinsicFunctions>
+      <StringPooling>true</StringPooling>
+      <PreprocessorDefinitions>$(SamEnginePreproc);%(PreprocessorDefinitions);NDEBUG;ULTRASAM_GAME_TSE</PreprocessorDefinitions>
+      <PrecompiledHeader>Use</PrecompiledHeader>
+      <PrecompiledHeaderFile>StdH.h</PrecompiledHeaderFile>
+      <DisableSpecificWarnings>4996;4333;4244;4305</DisableSpecificWarnings>
+      <DebugInformationFormat>ProgramDatabase</DebugInformationFormat>
+      <LanguageStandard>stdcpp14</LanguageStandard>
+      <ConformanceMode>false</ConformanceMode>
+      <ExceptionHandling>Async</ExceptionHandling>
+    </ClCompile>
+    <Link>
+      <GenerateDebugInformation>true</GenerateDebugInformation>
+      <GenerateMapFile>true</GenerateMapFile>
+      <!-- the .pdb's name alone in the DLL, not this PC's folders -->
+      <AdditionalOptions>/PDBALTPATH:%_PDB% %(AdditionalOptions)</AdditionalOptions>
+    </Link>
+  </ItemDefinitionGroup>
+  <Import Project="$(SeriousBridgeDir)core\sam\SeriousBridge.props" />
+  <Import Project="$(VCTargetsPath)\Microsoft.Cpp.targets" />
+</Project>

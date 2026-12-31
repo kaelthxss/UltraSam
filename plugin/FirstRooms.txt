@@ -1,0 +1,6 @@
+# ULTRAKILL's first room at a level's start (World/FirstRoom.h): V1 falls down its pit, the music starts as its door
+# opens. A line a level: its world's file name, the spot the level starts the player at (x y z, Sam's metres) and his
+# heading there (degrees) - the room's door stands there, its way out the way he looks. The owner's: Hatshepsut and a
+# couple more "for the vibe".
+01_Hatshepsut 0 18.268 -143.5 0
+07_Dunes 96.399 0.009 292.166 37.5

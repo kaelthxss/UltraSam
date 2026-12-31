@@ -1,0 +1,38 @@
+// UltraSam's level names at a level's start, as ULTRAKILL's Level Name Popup (its layer typed at the top, then the
+// level's name under it). Sam has no layers - the top line his biome (the owner, 2026-10-21: South America, Babylon...;
+// The First Encounter never says where - Egypt); the name the level's own (as Sam's Custom Level list shows it), in capitals.
+// Copied to the game's Mods\UltraSam\LevelNames.txt by tools\deploy.ps1 (only when this one is newer: an edit there stays).
+//
+//   <level>  <top line>[|<name>]
+//     the level: its world file's name (no folder, no .wld); the name: as given, else the world's own. Not here: none.
+
+// --- The Second Encounter (its intro, In The Last Episode - a recap of the first: none)
+1_1_Palenque           SOUTH AMERICA
+1_2_Palenque           SOUTH AMERICA
+1_3_Teotihuacan        SOUTH AMERICA
+1_4_Teotihuacan        SOUTH AMERICA
+1_5_Teotihuacan        SOUTH AMERICA
+2_1_Ziggurrat          BABYLON
+2_2_Persepolis         BABYLON
+2_3_Persepolis         BABYLON
+2_4_TowerOfBabylon     BABYLON
+3_1_GothicCastle       MEDIEVAL EUROPE
+3_2_LandOfDamned       MEDIEVAL EUROPE
+3_3_CorridorOfDeath    MEDIEVAL EUROPE
+
+// --- The First Encounter
+01_Hatshepsut          EGYPT
+02_SandCanyon          EGYPT
+03_TombOfRamses        EGYPT
+04_ValleyOfTheKings    EGYPT
+05_MoonMountains       EGYPT
+06_Oasis               EGYPT
+07_Dunes               EGYPT
+08_Suburbs             EGYPT
+09_Sewers              EGYPT
+10_Metropolis          EGYPT
+11_AlleyOfSphinxes     EGYPT
+12_Karnak              EGYPT
+13_Luxor               EGYPT
+14_SacredYards         EGYPT
+15_TheGreatPyramid     EGYPT

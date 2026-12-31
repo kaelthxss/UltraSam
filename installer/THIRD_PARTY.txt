@@ -1,0 +1,27 @@
+UltraSam setup - what's inside it besides UltraSam's own code (GPL-2.0)
+
+Nothing of ULTRAKILL's is in this package. ULTRAKILL's models, textures, animations, sounds and music are read from
+your own copy of ULTRAKILL on your computer and converted for Serious Sam while the setup runs; they stay on your PC.
+ULTRAKILL (c) Arsi "Hakita" Patala / New Blood Interactive. Serious Sam (c) Croteam / Devolver Digital.
+UltraSam is a free fan-made mod, not affiliated with New Blood Interactive, Hakita, Croteam or Devolver Digital.
+
+payload/ClassicsPatch/TSE1.07_2026_10_25.zip
+    Serious Sam Classics Patch 1.10 by Dreamy Cecil and contributors - GPL-2.0, its official release
+    (source: https://github.com/SamClassicPatch/SuperProject). Installed into the game only if it isn't there.
+
+payload/ffmpeg/ffmpeg.exe
+    FFmpeg 9.0.2, the "essentials" static build by gyan.dev - GPL-3.0 (payload/ffmpeg/LICENSE.txt;
+    source: https://github.com/FFmpeg/FFmpeg). Run as a separate program to convert sound.
+
+UltraSamSetup.exe and _internal/ (made with PyInstaller - GPL-2.0 with its bootloader exception)
+    Python 3.13 - PSF License
+    Tcl/Tk (the window) - BSD-style license
+    UnityPy - MIT (https://github.com/K0lb3/UnityPy)
+    texture2ddecoder, etcpak, astc_encoder, tpk_ar - MIT
+    numpy - BSD-3-Clause (and the licenses of its bundled parts)
+    Pillow - MIT-CMU (HPND)
+    lz4 - BSD; brotli - MIT; attrs - MIT; fsspec - BSD-3-Clause; packaging - Apache-2.0 or BSD-2-Clause;
+    archspec - Apache-2.0 or MIT
+
+Animation clip decoding (tools/unity_clip.py) is our own code, made after AssetStudio's (MIT,
+https://github.com/Perfare/AssetStudio). Unity's sound is read by our own code too (tools/fsb5.py) and decoded by FFmpeg.

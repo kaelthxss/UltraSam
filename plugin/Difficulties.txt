@@ -1,0 +1,21 @@
+; UltraSam: the difficulties' descriptions on the NEW GAME screen (its panel, typed out as ULTRAKILL's).
+; [NAME] as the button says it, then its lines; an empty line between paragraphs. Edit freely - read at each start.
+
+[TOURIST]
+Hordes that barely try. Slow enemies, soft hits.
+
+For sightseeing the pyramids between the explosions.
+
+Not recommended for anyone looking for a fight.
+
+[NORMAL]
+The hordes as they were meant to be. Enemies are aggressive and hit hard.
+
+Recommended for those new to the style.
+
+[SERIOUS]
+Maximum hordes. Maximum damage.
+
+Every mistake is punished. Keep moving, keep killing.
+
+This is how it is meant to be played.

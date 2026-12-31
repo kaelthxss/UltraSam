@@ -1,0 +1,15 @@
+// UltraSam: Sam's bosses fought as their ULTRAKILL twins (Combat/Bosses.h) - deployed to Mods\UltraSam\Bosses.txt.
+// Each boss of Sam's holds out against our guns as long as its twin does in ULTRAKILL: his health in ULTRAKILL's points
+// (Sam's / us_fDamageScale) brought to the twin's by the player's hits on him - they deal x (his points / the twin's).
+// Not his health itself: what else hurts him stays as Sam made it (the pyramid's beam, the scripts, his phases).
+// The twins: those whose fight's track plays over his bar (Music.txt); their health read off the player's ULTRAKILL
+// (its prefabs' Machine / Statue health, 2026-10-26). A boss not here - as Sam made him (Ugh-Zan III: the beam's fight).
+//   boss:<level>:<class>  <the twin's health>   that level's boss of that class
+//   boss:<level>          <the twin's health>   ...any boss of that level
+boss:04_ValleyOfTheKings              40    // the first red Reptiloid (Sam's 2000: 100 points) - V2
+boss:05_MoonMountains                 80    // the two big Reptiloids (100 points each) - the Corpse of King Minos, 160 for both
+boss:11_AlleyOfSphinxes              240    // the Lava Golem (10000: 500 points) - Leviathan
+boss:1_5_Teotihuacan                 100    // Kukulkan, the air elemental (15000: 750 points) - Gabriel
+boss:2_4_TowerOfBabylon              100    // the Exotech Larva (20000: 1000 points) - Gabriel's second
+boss:3_3_CorridorOfDeath:Summoner    200    // the Summoner, the last (15000: 750 points) - Sisyphus Prime
+boss:3_3_CorridorOfDeath:Elemental   130    // its Lava Golem (10000: 500 points) - Minos Prime
