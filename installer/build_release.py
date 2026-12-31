@@ -43,7 +43,7 @@ TABLES = {"Music.txt": "Mods/UltraSam", "Bosses.txt": "Mods/UltraSam", "LevelNam
 # repository: --voice, a release's payload/Sounds/UltraSam/Quotes
 VOICE = ROOT / "assets_build" / "Sounds" / "UltraSam" / "Quotes"
 # the options page's lines of our debugging - not in the players' build (D-050)
-DEBUGGING = ("us_bDamageDebug", "us_bHitLog", "us_iBindMark")
+DEBUGGING = ("us_bDamageDebug", "us_bHitLog", "us_iBindMark", "us_bPixelLook", "us_iPixelSize", "us_bPixelSkyHold")
 # the converters the installer runs (tools/build_assets.py imports them by name)
 MODULES = ["build_assets", "ukload", "unbundle", "unity_clip", "convert_audio", "convert_chunks", "convert_coin",
            "convert_firstroom", "convert_pickups", "convert_projectile", "convert_shop", "convert_textures",
@@ -95,6 +95,9 @@ def players_page(text: str) -> str:
     block whose Var is one of DEBUGGING left out"""
     blocks = re.split(r"(?m)^(?=Gadget:|MenuEnd)", text)     # (its last line kept, whichever block's the last)
     keep = [b for b in blocks if not any(re.search(r"(?m)^Var:\s+" + v + r"\s*$", b) for v in DEBUGGING)]
+    if "Gadget: Debugging\n" in text.replace("\r\n", "\n"):      # (its heading too, and the empty line before it)
+        i = next(n for n, b in enumerate(keep) if b.startswith("Gadget: Debugging"))
+        del keep[i - 1:i + 1]
     return "".join(keep)
 
 

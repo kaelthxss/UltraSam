@@ -8,7 +8,7 @@
 
 namespace pixellook {
 
-INDEX us_bPixelLook = TRUE;   // (on for a new player: as the owner played the campaign - 2026-11-03; the menu turns it off)
+INDEX us_bPixelLook = TRUE;   // (on: as the owner played the campaign; no setting of a player's - his word, 2026-12-31, D-081)
 INDEX us_iPixelSize = 6;   // (64 px - the owner, 2026-10-20: 32 px "too big", one step back)
 INDEX us_iPixelFilter = 11;
 INDEX us_iPixelWasSize = -1;

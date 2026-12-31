@@ -4,7 +4,7 @@
  *
  * His own two settings kept while it's on (us_iPixelWasSize, us_iPixelWasFilter - persistent: a game quit with it on
  * saves his settings as ours, so they're put back from these) and put back when it's turned off. Turned by the variable
- * (the console, or Options > Advanced options > UltraSam). */
+ * in our build alone: a player has the look as it is (D-081). */
 #ifndef ULTRASAM_PIXELLOOK_H
 #define ULTRASAM_PIXELLOOK_H
 

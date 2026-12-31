@@ -108,7 +108,7 @@ who made it. The code it is built from is in this repository.
 | Whiplash | `R` | Pause, checkpoint, restart | `Esc` |
 
 Moving, jumping and looking are Sam's own keys. Everything else can be changed in **Options → Advanced options → UltraSam**,
-together with the pixel look, the screen shake, the speedometer and the number of enemies.
+together with the screen shake, the speedometer and the number of enemies.
 
 New to ULTRAKILL? Start with [Techniques](TECHNIQUES.md).
 
@@ -158,3 +158,7 @@ The mod is free and stays free.
 
 The code is under the [GPL-2.0](LICENSE). UltraSam is a fan-made mod, not affiliated with New Blood Interactive, Hakita,
 Croteam or Devolver Digital.
+
+## Contact
+
+Questions, ideas or just a chat: kaelthxs is on Discord, [KaelPunks](https://discord.com/invite/bUgJEfY).

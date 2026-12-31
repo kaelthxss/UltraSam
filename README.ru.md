@@ -110,7 +110,7 @@ The First Encounter**.
 | Whiplash | `R` | Пауза, чекпоинт, рестарт | `Esc` |
 
 Ходьба, прыжок и обзор — как в настройках самого Сэма. Всё остальное меняется в **Options → Advanced options → UltraSam**,
-там же пиксельный вид, тряска экрана, спидометр и количество врагов.
+там же тряска экрана, спидометр и количество врагов.
 
 Не играл в ULTRAKILL? Начни с [техник](TECHNIQUES.ru.md).
 
@@ -159,3 +159,7 @@ UltraSam сделал **kaelthxs**, спидраннер Serious Sam, вмест
 
 Код под лицензией [GPL-2.0](LICENSE). UltraSam — фанатский мод, он не связан с New Blood Interactive, Hakita, Croteam и
 Devolver Digital.
+
+## Связь
+
+Вопросы, идеи или просто поболтать: Discord kaelthxs — [KaelPunks](https://discord.com/invite/bUgJEfY).

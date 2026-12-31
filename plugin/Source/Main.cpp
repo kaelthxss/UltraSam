@@ -803,11 +803,8 @@ static void DeclareMovement(void) {
   // mod's options page. Its impact dust stays, as there - no option of its turns that off; the owner, 2026-11-28)
   savedsettings::Declare("persistent user INDEX us_bEnviroGibs;", &chunks::us_bEnviroGibs);
   savedsettings::Declare("persistent user FLOAT us_fStainDist;", &particles::us_fStainDist);
-  savedsettings::Declare("persistent user INDEX us_bPixelLook;", &pixellook::us_bPixelLook);
-  savedsettings::Declare("persistent user INDEX us_iPixelSize;", &pixellook::us_iPixelSize);
   savedsettings::Declare("persistent user INDEX us_iPixelWasSize;", &pixellook::us_iPixelWasSize);
   savedsettings::Declare("persistent user INDEX us_iPixelWasFilter;", &pixellook::us_iPixelWasFilter);
-  savedsettings::Declare("persistent user INDEX us_bPixelSkyHold;", &pixellook::us_bPixelSkyHold);
   savedsettings::Declare("persistent user CTString us_strMenuWasTheme;", &menustyle::us_strMenuWasTheme);
   savedsettings::Declare("persistent user INDEX us_iKeyDash;", &keys::us_iKeyDash);
   savedsettings::Declare("persistent user INDEX us_iKeySlide;", &keys::us_iKeySlide);
