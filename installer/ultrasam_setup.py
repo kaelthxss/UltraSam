@@ -14,6 +14,9 @@ away only ours (the original exe back) - the game and Classics Patch stay.
 Over an UltraSam installed before it updates (D-054): our files replaced, the player's records, checkpoints and settings
 kept; of ULTRAKILL's files only the steps whose fingerprint isn't the one Install.json recorded are made again (the
 release's AssetSteps.json: installer/build_release.py) - seconds, when none changed.
+    UltraSamSetup.exe --update <the game's folder> --wait <its process> --start <its exe>
+                                 - from the game's own menu (D-082, plugin/Source/Update): it waits for the game to close, updates it
+                                   with nothing asked, starts it again and is gone
 """
 import ctypes
 import hashlib
@@ -32,7 +35,8 @@ import traceback
 import zipfile
 from pathlib import Path
 
-VERSION = "1.0"
+# (the plugin's too: plugin/Source/Version.h)
+VERSION = "1.1"
 APP_TSE, APP_UK = "41060", "1229490"
 # ULTRAKILL's builds the extraction was checked on (Steam's buildid) - and the one Steam can fetch again (PLAN M7.2)
 UK_CHECKED = {"22957324"}
@@ -84,6 +88,7 @@ TEXTS = {
         "uninstall": "Удалить",
         "close": "Закрыть",
         "lang": "English",
+        "s_wait": "Жду, пока закроется игра",
         "s_check": "Проверка",
         "s_cp": "Classics Patch 1.10",
         "s_files": "Файлы мода",
@@ -97,8 +102,11 @@ TEXTS = {
         "no_write": "Нет прав на запись в папку игры. Запусти установщик от имени администратора.",
         "as_admin": "Перезапустить от администратора",
         "done": "Готово! Запускай игру ярлыком UltraSam (или Bin\\SeriousSam_Custom.exe).\n"
-                "Настройки мода — в игре: Настройки → Дополнительные → UltraSam.",
+                "Настройки мода — в игре: OPTIONS → ULTRASAM.",
         "updated": "Готово: UltraSam обновлён до {v}. Запускай игру ярлыком UltraSam (или Bin\\SeriousSam_Custom.exe).",
+        "s_start": "Готово: UltraSam {v}. Запускаю игру…",
+        "need_uk": "В этой версии часть файлов делается из ULTRAKILL заново, а её папки нет на месте.\n\nУкажи её в окне установщика "
+                   "и нажми «Обновить».",
         "failed": "Не получилось: {e}\nЖурнал: {log}",
         "uk_failed": "Из твоей версии ULTRAKILL (сборка {b}) достаётся не всё — её с модом не проверяли.\n\n"
                      "Можно скачать проверенную версию через Steam (~3 ГБ; твою установленную игру это не тронет):\n"
@@ -145,6 +153,7 @@ TEXTS = {
         "uninstall": "Uninstall",
         "close": "Close",
         "lang": "Русский",
+        "s_wait": "Waiting for the game to close",
         "s_check": "Checks",
         "s_cp": "Classics Patch 1.10",
         "s_files": "The mod's files",
@@ -158,9 +167,12 @@ TEXTS = {
         "no_write": "No permission to write into the game's folder. Run the setup as administrator.",
         "as_admin": "Restart as administrator",
         "done": "Done! Start the game with the UltraSam shortcut (or Bin\\SeriousSam_Custom.exe).\n"
-                "The mod's settings are in the game: Options → Advanced options → UltraSam.",
+                "The mod's settings are in the game: OPTIONS → ULTRASAM.",
         "updated": "Done: UltraSam is updated to {v}. Start the game with the UltraSam shortcut (or "
                    "Bin\\SeriousSam_Custom.exe).",
+        "s_start": "Done: UltraSam {v}. Starting the game…",
+        "need_uk": "This version makes some of its files from ULTRAKILL again, and its folder isn't there.\n\nChoose it in the setup's "
+                   "window and press \"Update\".",
         "failed": "Failed: {e}\nLog: {log}",
         "uk_failed": "Not everything could be taken from your ULTRAKILL (build {b}) — the mod wasn't checked with it.\n\n"
                      "Steam can download the checked version (~3 GB; your installed game stays as it is):\n"
@@ -346,6 +358,34 @@ def game_running():
     return any(n.startswith(("serioussam", "seriouseditor")) for n in names)
 
 
+def wait_gone(pid: int, seconds: float) -> bool:
+    """the game closed: its process ended, no other of it up"""
+    k = ctypes.WinDLL("kernel32", use_last_error=True)
+    k.OpenProcess.restype = ctypes.c_void_p
+    k.WaitForSingleObject.argtypes = [ctypes.c_void_p, ctypes.c_uint32]
+    k.CloseHandle.argtypes = [ctypes.c_void_p]
+    h = k.OpenProcess(0x00100000, False, pid) if pid else None      # (SYNCHRONIZE; gone already: none)
+    if h:
+        k.WaitForSingleObject(h, int(seconds * 1000))
+        k.CloseHandle(h)
+    until = time.time() + 5
+    while game_running() and time.time() < until:
+        time.sleep(0.2)
+    return not game_running()
+
+
+def start_game(exe: Path) -> None:
+    """the game as the player starts it: nothing of this program's with it - PyInstaller's folder for DLLs (64-bit ones, found before
+    the game's own), its variables"""
+    ctypes.windll.kernel32.SetDllDirectoryW(None)
+    if ctypes.windll.shell32.IsUserAnAdmin():
+        # (this one's the administrator's - the game the player's: Explorer starts it)
+        subprocess.Popen(["explorer.exe", str(exe)])
+        return
+    env = {k: v for k, v in os.environ.items() if not k.upper().startswith(("_PYI", "_MEI", "TCL_LIB", "TK_LIB"))}
+    subprocess.Popen([str(exe)], cwd=str(exe.parent), env=env)
+
+
 def writable(d):
     try:
         t = Path(d) / f".ultrasam_write_test_{os.getpid()}"
@@ -463,14 +503,16 @@ class Installer:
             with zipfile.ZipFile(self.payload / "ClassicsPatch" / CP_ZIP) as z:
                 z.extractall(tse)
             self.log(f"Classics Patch 1.10 installed (was: {cp})")
+        stamps = asset_stamps(self.payload)
+        steps = self.steps_to_make(tse, was, stamps, opts.get("rebuild"))
+        if steps and not is_uk(uk):
+            raise Abort("need_uk")
         self.stage("s_files", 0.05)
         for part in ("Bin", "Mods", "Scripts", "Sounds"):
             src = self.payload / part
             if src.is_dir():
                 shutil.copytree(src, tse / part, dirs_exist_ok=True)
         self.log("the plugin and the mod's own files copied")
-        stamps = asset_stamps(self.payload)
-        steps = self.steps_to_make(tse, was, stamps, opts.get("rebuild"))
         if steps:
             work = self.work_dir(tse)
             self.log(f"work: {work}")
@@ -667,7 +709,7 @@ class Installer:
 # ---------------------------------------------------------------- the window
 
 class Window:
-    def __init__(self, payload: Path):
+    def __init__(self, payload: Path, update: dict = None):
         import tkinter as tk
         from tkinter import ttk
         self.tk, self.ttk = tk, ttk
@@ -700,6 +742,36 @@ class Window:
         self.v_uk.trace_add("write", lambda *_: self.refresh())
         self.refresh()
         self.root.after(100, self.poll)
+        if update:
+            self.by_itself(update)
+
+    def by_itself(self, update: dict):
+        """from the game's menu: the folders known, nothing asked; trouble - and the window's the usual one, to go on by hand"""
+        tse = update["tse"]
+        was = installed(tse) or {}
+        self.v_tse.set(str(tse))
+        if is_uk(Path(was.get("ultrakill") or "?")):
+            self.v_uk.set(was["ultrakill"])
+        uk = Path(self.v_uk.get().strip() or was.get("ultrakill") or "?")
+        # (what he chose then: the 4 GB flag as it was, his shortcut let be; a Classics Patch not known - his own, perhaps a newer one)
+        opts = {"laa": bool(was.get("laa")), "shortcut": False, "cp_over": False, "rebuild": False}
+
+        def job(inst):
+            inst.stage("s_wait", 0.0)
+            if not wait_gone(update["pid"], 60):
+                raise Abort("running")
+            inst.install(tse, uk, opts)
+            exe = Path(update["start"]) if update["start"] else tse / "Bin" / "SeriousSam_Custom.exe"
+            inst.log(f"starting {exe}")
+            self.post("stage", "s_start", 1.0)
+            start_game(exe)
+            self.post("gone")
+            return ""
+        # (in front of whatever the game leaves behind it)
+        self.root.attributes("-topmost", True)
+        self.root.after(1500, lambda: self.root.attributes("-topmost", False))
+        self.root.focus_force()
+        self.run(job)
 
     def t(self, key, **kw):
         return TEXTS[self.lang][key].format(v=VERSION, **kw)
@@ -857,6 +929,9 @@ class Window:
                     if key in TEXTS[self.lang]:
                         extra = "  " + self.t("minutes") if key == "s_assets" else ""
                         self.w["stage"].configure(text=self.t(key) + extra)
+                elif kind == "gone":
+                    self.root.after(1500, self.root.destroy)
+                    return
                 elif kind == "end":
                     self.end(*msg[1:])
         except queue.Empty:
@@ -941,6 +1016,17 @@ class Window:
             self.root.destroy()
 
 
+def update_args(argv):
+    """--update <the game's folder> --wait <its process> --start <its exe>, or None. Every version out there since 1.1 starts the next
+    one's setup by this very line (plugin/Source/Update/Update.cpp: Go): what these mean never changes; one not known is passed by"""
+    def after(name):
+        i = argv.index(name) + 1 if name in argv else 0
+        return argv[i] if 0 < i < len(argv) else ""
+    if not after("--update"):
+        return None
+    return {"tse": Path(after("--update")), "pid": int(after("--wait") or 0), "start": after("--start")}
+
+
 def cli(argv, payload):
     """the same work without the window - for tests: its log on stdout.
     --install <TSE folder> [--uk <ULTRAKILL folder>] [--no-laa] [--no-shortcut] [--cp-over] [--rebuild-assets]
@@ -999,7 +1085,7 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
-    w = Window(payload)
+    w = Window(payload, update_args(argv))
     if "--lang" in argv:
         w.lang = argv[argv.index("--lang") + 1]
         w.texts()

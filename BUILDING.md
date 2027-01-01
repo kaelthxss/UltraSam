@@ -31,6 +31,7 @@ there.
 | `plugin/Source/Hud`, `Feel`, `Viewmodel` | the HUD and style, sounds, particles, music, menus, the drawing of the guns |
 | `plugin/Source/Game` | levels: checkpoints, ranks, water, out of bounds |
 | `plugin/Source/Input`, `Speed` | keys and the mouse, what makes it all fast |
+| `plugin/Source/Update` | the update from the main menu |
 | `plugin/*.txt` | tables you can edit: music by level, bosses, checkpoints, ranks |
 
 ## The setup (`UltraSamSetup.exe`)
@@ -43,6 +44,10 @@ python installer/build_release.py --dll plugin/dist/Release_TSE107/UltraSam.dll
 
 It also needs three things it doesn't download by itself: Classics Patch 1.10's official zip, an ffmpeg build, and the robo-voice's
 sounds (take them from a release: `payload/Sounds/UltraSam/Quotes`). Its `--help` says where it looks for them.
+
+The main menu's **UPDATE** reads `latest.txt` from the newest release here and takes only what my key signed (`Key.h` has its public
+half, `Release.cpp` says what's in the file). If you put out a version of your own, give it your own page in `Update.cpp` and your own
+key: with mine in it, it would offer my next version instead of yours.
 
 `tools/` has the converters the setup runs on the player's computer. They read ULTRAKILL's files from the player's copy and
 write them in Serious Sam's formats. Please keep it that way: no pull request with game files in it can be taken.

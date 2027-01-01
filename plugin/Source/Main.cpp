@@ -87,11 +87,10 @@
 #include "Player.h"
 #include "SBridge.h"
 #include "Finite.h"
+#include "Version.h"
+#include "Update.h"
 
-// (the installer's too - installer/ultrasam_setup.py VERSION)
-#define ULTRASAM_VERSION "1.0.0"
-
-CLASSICSPATCH_DEFINE_PLUGIN(k_EPluginFlagGame, MakeVersion(1, 0, 0),
+CLASSICSPATCH_DEFINE_PLUGIN(k_EPluginFlagGame, ULTRASAM_VERSION_NUMBER,
   "UltraSam", "UltraSam", "ULTRAKILL's movement and weapons for Serious Sam's player.");
 
 // 1: UltraSam's mechanics on; 0: Sam's own
@@ -806,6 +805,7 @@ static void DeclareMovement(void) {
   savedsettings::Declare("persistent user INDEX us_iPixelWasSize;", &pixellook::us_iPixelWasSize);
   savedsettings::Declare("persistent user INDEX us_iPixelWasFilter;", &pixellook::us_iPixelWasFilter);
   savedsettings::Declare("persistent user CTString us_strMenuWasTheme;", &menustyle::us_strMenuWasTheme);
+  savedsettings::Declare("persistent user INDEX us_bUpdateCheck;", &update::us_bUpdateCheck);
   savedsettings::Declare("persistent user INDEX us_iKeyDash;", &keys::us_iKeyDash);
   savedsettings::Declare("persistent user INDEX us_iKeySlide;", &keys::us_iKeySlide);
   savedsettings::Declare("persistent user INDEX us_iKeyJump;", &keys::us_iKeyJump);
@@ -869,6 +869,7 @@ CLASSICSPATCH_PLUGIN_STARTUP(HIniConfig props, PluginEvents_t &events) {
   pixellook::Init();
   savedsettings::InitStore();
   menustyle::Init();
+  update::Init();
   timestop::Init();
   evenlerp::Init();
   shadows::Init();
@@ -885,6 +886,7 @@ CLASSICSPATCH_PLUGIN_STARTUP(HIniConfig props, PluginEvents_t &events) {
 CLASSICSPATCH_PLUGIN_SHUTDOWN(HIniConfig props) {
   // (first: no build of ours left running on the helper thread)
   particles::Join();
+  update::Shutdown();
   helper::Shutdown();
   oob::Shutdown();
   strazh::Shutdown();

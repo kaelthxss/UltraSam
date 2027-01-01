@@ -59,6 +59,10 @@
     <ClInclude Include="Source\Feel\Music.h" />
     <ClInclude Include="Source\Feel\PixelLook.h" />
     <ClInclude Include="Source\Feel\MenuStyle.h" />
+    <ClInclude Include="Source\Version.h" />
+    <ClInclude Include="Source\Update\Update.h" />
+    <ClInclude Include="Source\Update\Release.h" />
+    <ClInclude Include="Source\Update\Key.h" />
     <ClInclude Include="Source\Weapons\Pickups.h" />
     <ClInclude Include="Source\Weapons\DualWield.h" />
     <ClInclude Include="Source\Weapons\Cannon.h" />
@@ -125,6 +129,13 @@
     <ClCompile Include="Source\Feel\Music.cpp" />
     <ClCompile Include="Source\Feel\PixelLook.cpp" />
     <ClCompile Include="Source\Feel\MenuStyle.cpp" />
+    <ClCompile Include="Source\Update\Update.cpp" />
+    <ClCompile Include="Source\Update\Release.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
+    <ClCompile Include="Source\Update\Unzip.cpp">
+      <PrecompiledHeader>NotUsing</PrecompiledHeader>
+    </ClCompile>
     <ClCompile Include="Source\Weapons\Pickups.cpp" />
     <ClCompile Include="Source\Weapons\DualWield.cpp" />
     <ClCompile Include="Source\Weapons\Shop.cpp" />
@@ -192,7 +203,7 @@
   </ImportGroup>
   <PropertyGroup Condition="'$(Configuration)|$(Platform)'=='Release_TSE107|Win32'">
     <LinkIncremental>false</LinkIncremental>
-    <IncludePath>$(SamEngineIncludes);$(SdkIncl);$(SuperProjectDir)Extras\XGizmo\..;$(ProjectDir)Source;$(ProjectDir)Source\Movement;$(ProjectDir)Source\Input;$(ProjectDir)Source\Speed;$(ProjectDir)Source\Combat;$(ProjectDir)Source\Game;$(ProjectDir)Source\Feel;$(ProjectDir)Source\Death;$(ProjectDir)Source\Doll;$(ProjectDir)Source\Weapons;$(ProjectDir)Source\Viewmodel;$(ProjectDir)Source\Hud;</IncludePath>
+    <IncludePath>$(SamEngineIncludes);$(SdkIncl);$(SuperProjectDir)Extras\XGizmo\..;$(ProjectDir)Source;$(ProjectDir)Source\Movement;$(ProjectDir)Source\Input;$(ProjectDir)Source\Speed;$(ProjectDir)Source\Combat;$(ProjectDir)Source\Game;$(ProjectDir)Source\Feel;$(ProjectDir)Source\Death;$(ProjectDir)Source\Doll;$(ProjectDir)Source\Weapons;$(ProjectDir)Source\Viewmodel;$(ProjectDir)Source\Hud;$(ProjectDir)Source\Update;</IncludePath>
     <LibraryPath>$(SamEngineLibraries);$(SuperProjectDir)Bin\$(Configuration);$(SdkLibs)</LibraryPath>
     <OutDir>$(ProjectDir)dist\$(Configuration)\</OutDir>
     <IntDir>$(ProjectDir)build\$(Configuration)\</IntDir>
@@ -216,6 +227,8 @@
       <ExceptionHandling>Async</ExceptionHandling>
     </ClCompile>
     <Link>
+      <!-- (the network's and the signature's libraries: with the update's first question, on its thread - not with the plugin) -->
+      <DelayLoadDLLs>winhttp.dll;bcrypt.dll;%(DelayLoadDLLs)</DelayLoadDLLs>
       <GenerateDebugInformation>true</GenerateDebugInformation>
       <GenerateMapFile>true</GenerateMapFile>
       <!-- the .pdb's name alone in the DLL, not this PC's folders -->

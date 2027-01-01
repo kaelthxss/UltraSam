@@ -94,7 +94,9 @@ The First Encounter**.
 If Windows says it protected your PC, press **More info**, then **Run anyway**: the setup isn't signed, so Windows doesn't know
 who made it. The code it is built from is in this repository.
 
-**Update:** run the new setup over the old one and press **Update**. Your records, checkpoints and settings stay.<br>
+**Update:** when a new version is out, the main menu has an **UPDATE** button. Press it, and the game downloads the new version,
+closes, updates and starts again. From 1.0, or by hand: run the new setup over the old one and press **Update**. Either way your
+records, checkpoints and settings stay.<br>
 **Uninstall:** run the setup again and press **Uninstall**. Only UltraSam's files go.
 
 ## Controls
@@ -107,7 +109,7 @@ who made it. The code it is built from is in this repository.
 | Change arm | `G` | Restart after death | `R` |
 | Whiplash | `R` | Pause, checkpoint, restart | `Esc` |
 
-Moving, jumping and looking are Sam's own keys. Everything else can be changed in **Options → Advanced options → UltraSam**,
+Moving, jumping and looking are Sam's own keys. Everything else can be changed in **Options → UltraSam**,
 together with the screen shake, the speedometer and the number of enemies.
 
 New to ULTRAKILL? Start with [Techniques](TECHNIQUES.md).
@@ -122,6 +124,12 @@ setup from making them, it shows how to get the version it was tested with throu
 one replaces two libraries in `Bin`, `EngineGUI.dll` and `Shaders.dll`, keeping the old ones beside them with `_OG` in the name.
 If you agree, the setup also lets Classics Patch's exe use 4 GB of memory. The mod's picture and mouse settings are its own: when
 you quit, the game's settings file has yours again. Start the game the usual way through Steam and it is the old Sam.
+
+**Does it go online?** Once at each start: it asks GitHub for the newest version's number, the way a browser opens a page. Nothing about
+you is sent. To turn it off: **Options → UltraSam → Look for updates**.
+
+**Does it go online?** Once at each start: it asks GitHub for the newest version's number, the way a browser opens a page. Nothing about
+you is sent. To turn it off: **Options → UltraSam → Look for updates**.
 
 **Other gameplay plugins?** Take them out of `Bin\Plugins` first. SeriousHL and UltraSam both want the player.
 

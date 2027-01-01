@@ -7,6 +7,7 @@
 #include "Saves.h"
 #include "Checkpoints.h"
 #include "Focus.h"
+#include "Update.h"
 #include <Engine/Sound/SoundData.h>
 #include <Engine/Sound/SoundObject.h>
 #include <Engine/Templates/Stock_CSoundData.h>
@@ -572,6 +573,8 @@ static void ScreenNamed(const CTString &strTitle) {
   if (strTitle == "" && _bAlive) _tmOpenLast += 3.0 * OPEN_DELAY;
 };
 
+static BOOL OpenFrom(double t, BOOL &bClicked, PIXaabbox2D &box, FLOAT &fText);
+
 // The next box drawn this frame: its place as it opens now (FALSE - not its turn yet), its text's share of its height.
 // (One off the screen - Sam's main menu buttons put away - takes no turn)
 static BOOL OpenBox(const CDrawPort *pdp, PIXaabbox2D &box, FLOAT &fText) {
@@ -592,10 +595,15 @@ static BOOL OpenBox(const CDrawPort *pdp, PIXaabbox2D &box, FLOAT &fText) {
     _atmOpen[_ctOpenKnown] = _tmOpenLast;
     _abClicked[_ctOpenKnown] = FALSE;
   }
-  const double t = tmNow - _atmOpen[k];
+  return OpenFrom(tmNow - _atmOpen[k], _abClicked[k], box, fText);
+};
+
+// (...t after its turn came: FALSE - not yet)
+static BOOL OpenFrom(double t, BOOL &bClicked, PIXaabbox2D &box, FLOAT &fText) {
+  fText = 1.0f;
   if (t < 0.0) return FALSE;
-  if (!_abClicked[k]) {
-    _abClicked[k] = TRUE;
+  if (!bClicked) {
+    bClicked = TRUE;
     _ctOpened++;
     PlayOpen(_psoClickOpen, _psdClickOpen, "Sounds\\UltraSam\\MenuClick.wav");
   }
@@ -835,6 +843,8 @@ static void FreeSound(CSoundObject *&pso) {
 };
 
 static void PauseSet(BOOL bOn);
+static void OptionsBack(void);
+static void UpdateAway(void);
 
 void Shutdown(void) {
   FreeSound(_psoClickOpen);
@@ -843,6 +853,8 @@ void Shutdown(void) {
   // (Sam's game menu his own again: our functions go with the plugin)
   if (_bPause) PauseSet(FALSE);
   _bPause = FALSE;
+  OptionsBack();
+  UpdateAway();
 };
 
 void Init(void) {
@@ -889,6 +901,7 @@ static const INDEX OFS_BOX = -60, OFS_ENABLED = -40, OFS_UP = -12, OFS_DOWN = -8
 static const INDEX OFS_TIP = -24, OFS_LEFT = -20, OFS_RIGHT = -16;
 // (and after it: its two centrings, its text's scale, its font, five flags and three numbers - its mg_pActivatedFunction)
 static const INDEX OFS_ACTIVATED = 52;
+typedef void (*CActivated)(void);
 enum { BTN_SINGLE = 0, BTN_NETWORK, BTN_SPLIT, BTN_DEMO, BTN_EXTRAS, BTN_HIGHSCORE, BTN_OPTIONS, BTN_QUIT, BTN_COUNT };
 static const char *BUTTON_TEXTS[BTN_COUNT] = {
   "SINGLE PLAYER", "NETWORK", "SPLIT SCREEN", "DEMO", "EXTRAS", "HIGH SCORES", "OPTIONS", "QUIT" };
@@ -917,6 +930,12 @@ static const char *IG_TEXTS[IG_COUNT] = {
   "QUICK LOAD", "QUICK SAVE", "LOAD", "SAVE", "", "HIGH SCORES", "OPTIONS", "STOP GAME", "QUIT" };
 static UBYTE *_apubIG[IG_COUNT];
 static BOOL _bIG = FALSE;
+// The options' menu (COptionsMenu): seven in a row, no start of its own to put them back
+enum { OP_VIDEO = 0, OP_AUDIO, OP_PLAYERS, OP_NETWORK, OP_PATCH, OP_ADVANCED, OP_ADDON, OP_COUNT };
+static const char *OP_TEXTS[OP_COUNT] = { "VIDEO OPTIONS", "AUDIO OPTIONS", "PLAYERS AND CONTROLS", "NETWORK CONNECTION",
+  "CLASSICS PATCH", "ADVANCED OPTIONS", "EXECUTE ADDON" };
+static UBYTE *_apubOP[OP_COUNT];
+static BOOL _bOP = FALSE;
 // Sam's question (CConfirmMenu - its label, YES and NO buttons in a row, then its two functions): YES and NO a button's
 // size apart, each one's left and right the other
 enum { CF_YES = 0, CF_NO, CF_COUNT };
@@ -980,14 +999,15 @@ static BOOL InExe(ULONG ul) {
 static BOOL FindButtons(void) {
   _tvSearch = _pTimer->GetHighPrecisionTimer();
   _bSearchLate = FALSE;
-  // (all the texts looked for at once: the main menu's, then the single player menu's)
-  const INDEX IG0 = BTN_COUNT + SP_COUNT, DF0 = IG0 + IG_COUNT, CF0 = DF0 + DF_COUNT, CT = CF0 + CF_COUNT;
+  // (all the texts looked for at once: the main menu's, then the single player menu's, the rest)
+  const INDEX IG0 = BTN_COUNT + SP_COUNT, DF0 = IG0 + IG_COUNT, CF0 = DF0 + DF_COUNT, OP0 = CF0 + CF_COUNT, CT = OP0 + OP_COUNT;
   const char *astr[CT];
   for (INDEX b = 0; b < BTN_COUNT; b++) astr[b] = BUTTON_TEXTS[b];
   for (INDEX b = 0; b < SP_COUNT; b++) astr[BTN_COUNT + b] = SP_TEXTS[b];
   for (INDEX b = 0; b < IG_COUNT; b++) astr[IG0 + b] = IG_TEXTS[b];
   for (INDEX b = 0; b < DF_COUNT; b++) astr[DF0 + b] = DF_TEXTS[b];
   for (INDEX b = 0; b < CF_COUNT; b++) astr[CF0 + b] = CF_TEXTS[b];
+  for (INDEX b = 0; b < OP_COUNT; b++) astr[OP0 + b] = OP_TEXTS[b];
   // the texts: every place each one's characters stand
   std::vector<UBYTE *> aapubChars[CT];
   // (the words by their first letter - a byte looked at only if a word starts with it)
@@ -1117,6 +1137,21 @@ static BOOL FindButtons(void) {
     _bDF = TRUE;
   }
   if (!_bDF) CPrintF(SB_TAG " menu style: the difficulties' buttons not found - left as they are\n");
+  // the options' row: the same size apart, each one's up and down its neighbours
+  _bOP = FALSE;
+  for (size_t s = 0; s < aapubField[OP0 + OP_VIDEO].size() && !_bOP; s++) {
+    UBYTE *apub[OP_COUNT];
+    if (!Rows::At(aapubField + OP0, OP_COUNT, aapubField[OP0 + OP_VIDEO][s], iSize, apub)) continue;
+    BOOL bLinks = TRUE;
+    for (INDEX b = 0; b < OP_COUNT && bLinks; b++) {
+      bLinks = ::menustyle::At<ULONG>(apub[b], OFS_UP) == (ULONG)apub[(b + OP_COUNT - 1) % OP_COUNT] - _ulBase
+        && ::menustyle::At<ULONG>(apub[b], OFS_DOWN) == (ULONG)apub[(b + 1) % OP_COUNT] - _ulBase;
+    }
+    if (!bLinks) continue;
+    for (INDEX b = 0; b < OP_COUNT; b++) _apubOP[b] = apub[b];
+    _bOP = TRUE;
+  }
+  if (!_bOP) CPrintF(SB_TAG " menu style: the options' buttons not found - left as they are\n");
   _iButtonSize = iSize;
   // Sam's question: its YES's left and right NO, NO's YES; its two functions after NO - none yet, or Sam's
   _bCF = FALSE;
@@ -1137,6 +1172,60 @@ static BOOL FindButtons(void) {
   }
   if (!_bCF) CPrintF(SB_TAG " menu style: Sam's question's buttons not found - RESTART MISSION left out\n");
   return TRUE;
+};
+
+// The update's button (Update.h): a fourth row under QUIT, there as long as a newer version is - Sam's NETWORK, put away before. It may
+// come while the menu's up, whenever GitHub answers: none of the others moves for it
+static const INDEX BTN_UPDATE = BTN_NETWORK;
+static BOOL _bUpdate = FALSE;
+static CActivated _pfnWasNetwork = NULL;
+static CTString _strWasText = "", _strWasTip = "";
+static ULONG _ctUpdateScreen = 0;
+static double _tmUpdateOpen = 0.0;
+static BOOL _bUpdateClicked = FALSE;
+
+static void UpdateAway(void) {
+  if (!_bUpdate) return;
+  _bUpdate = FALSE;
+  UBYTE *pub = _apubText[BTN_UPDATE];
+  At<CTString>(pub, 0) = _strWasText;
+  At<CTString>(pub, OFS_TIP) = _strWasTip;
+  At<CActivated>(pub, OFS_ACTIVATED) = _pfnWasNetwork;
+};
+
+// (every frame, the style on and the rest away: OPTIONS and QUIT where LayOut has them)
+static void UpdateButton(void) {
+  if (_iButtons != 1 || !update::Offered()) return;
+  UBYTE *pub = _apubText[BTN_UPDATE];
+  if (!_bUpdate) {
+    _bUpdate = TRUE;
+    _strWasText = At<CTString>(pub, 0);
+    _strWasTip = At<CTString>(pub, OFS_TIP);
+    _pfnWasNetwork = At<CActivated>(pub, OFS_ACTIVATED);
+    At<CTString>(pub, OFS_TIP) = "";
+    At<CActivated>(pub, OFS_ACTIVATED) = &update::Press;
+    const ULONG ulOurs = (ULONG)pub - _ulBase;
+    At<ULONG>(_apubText[BTN_QUIT], OFS_DOWN) = ulOurs;
+    At<ULONG>(pub, OFS_UP) = (ULONG)_apubText[BTN_QUIT] - _ulBase;
+    At<ULONG>(pub, OFS_DOWN) = (ULONG)_apubText[BTN_SINGLE] - _ulBase;
+    At<ULONG>(_apubText[BTN_SINGLE], OFS_UP) = ulOurs;
+    _ctUpdateScreen = (ULONG)-1;
+  }
+  At<BOOL>(pub, OFS_ENABLED) = TRUE;
+  const CTString strNow = update::Button();
+  if (At<CTString>(pub, 0) != strNow) At<CTString>(pub, 0) = strNow;
+};
+
+// (its box opens after the others', though Sam draws it second: a turn of its own)
+static BOOL OpenUpdate(PIXaabbox2D &box, FLOAT &fText) {
+  fText = 1.0f;
+  if (!us_bMenuOpen) return TRUE;
+  if (_ctUpdateScreen != _ctScreens) {
+    _ctUpdateScreen = _ctScreens;
+    _tmUpdateOpen = Max(RealNow(), _tmOpenLast + OPEN_DELAY * (1 + Max((INDEX)0, 3 - _ctOpenKnown)));
+    _bUpdateClicked = FALSE;
+  }
+  return OpenFrom(RealNow() - _tmUpdateOpen, _bUpdateClicked, box, fText);
 };
 
 static void SetButtons(BOOL bAway) {
@@ -1160,7 +1249,12 @@ static void SetButtons(BOOL bAway) {
       At<BOOL>(_apubText[b], OFS_ENABLED) = FALSE;
     }
   } else {
-    for (INDEX b = 0; b < BTN_COUNT; b++) memcpy(_apubText[b] + OFS_BOX, _aubWas[b], 64);
+    // (all but their tip and their text - strings of Sam's own, the update's button's made anew since)
+    UpdateAway();
+    for (INDEX b = 0; b < BTN_COUNT; b++) {
+      memcpy(_apubText[b] + OFS_BOX, _aubWas[b], OFS_TIP - OFS_BOX);
+      memcpy(_apubText[b] + OFS_LEFT, _aubWas[b] + (OFS_LEFT - OFS_BOX), -4 - OFS_LEFT);
+    }
   }
 };
 
@@ -1403,7 +1497,9 @@ static BOOL DrawSlider(const CDrawPort *pdp, const CTString &strText, PIX pixX0,
 // "--NAME--" and its tip typed out, as ULTRAKILL's info panel. Its name and tip read off its button (its mg_strText and
 // mg_strTip - Sam shows a tip only for a button under the mouse); his tip at the bottom not drawn there.
 static CTString _strDiffName = "", _strDiffTip = "";
-static CTimerValue _tvDiffTip;
+// (the panel's text now and since when: it's typed out)
+static CTString _strPanelName = "", _strPanelText = "";
+static CTimerValue _tvPanel;
 
 // (ours instead of Sam's one-line tips: Mods\UltraSam\Text\Difficulties.txt - "[NAME]", then its lines, an empty one
 // between paragraphs; read once)
@@ -1445,30 +1541,38 @@ static CTString DiffText(const CTString &strName, const CTString &strSams) {
   return strSams;
 };
 
+// (a framed panel on the right, under the screen's title: a name, and a text typed out below it. bMain: the main menu's - V1 stands
+// behind it: darker, and clear of the buttons beside it)
+static void DrawPanel(const CDrawPort *pdp, const CTString &strName, const CTString &strText, BOOL bMain = FALSE);
+
 static void DrawDifficultyPanel(const CDrawPort *pdp) {
   // (the focused one - none: the last one kept)
   for (INDEX b = 0; b < DF_COUNT && _bDF; b++) {
     if (!At<BOOL>(_apubDF[b], OFS_BOX + 28)) continue;
     const CTString strName = *(const char **)_apubDF[b];
     const CTString strTip = DiffText(strName, *(const char **)(_apubDF[b] + OFS_BOX + 36));
-    if (strName != _strDiffName || strTip != _strDiffTip) {
-      _strDiffName = strName;
-      _strDiffTip = strTip;
-      _tvDiffTip = _pTimer->GetHighPrecisionTimer();
-    }
+    _strDiffName = strName;
+    _strDiffTip = strTip;
   }
-  if (_strDiffName == "") return;
-  const FLOAT fW = (FLOAT)pdp->GetWidth(), s = MenuScale(pdp);
-  const PIXaabbox2D box(PIX2D(PIX(fW * 0.5f - 200.0f * s), PIX(MenuY(pdp, 300.0f))),
-    PIX2D(PIX(fW * 0.5f + 800.0f * s), PIX(MenuY(pdp, 800.0f))));
-  (pdp->*_pFill)(box.Min()(1), box.Min()(2), box.Size()(1), box.Size()(2), 0x000000C0);
+  if (_strDiffName != "") DrawPanel(pdp, _strDiffName, _strDiffTip);
+};
+
+static void DrawPanel(const CDrawPort *pdp, const CTString &strName, const CTString &strText, BOOL bMain) {
+  if (strName != _strPanelName || strText != _strPanelText) {
+    _strPanelName = strName;
+    _strPanelText = strText;
+    _tvPanel = _pTimer->GetHighPrecisionTimer();
+  }
+  const FLOAT fW = (FLOAT)pdp->GetWidth(), s = MenuScale(pdp), fL = fW * 0.5f - (bMain ? 155.0f : 200.0f) * s;
+  const PIXaabbox2D box(PIX2D(PIX(fL), PIX(MenuY(pdp, 300.0f))), PIX2D(PIX(fL + 1000.0f * s), PIX(MenuY(pdp, 800.0f))));
+  (pdp->*_pFill)(box.Min()(1), box.Min()(2), box.Size()(1), box.Size()(2), bMain ? 0x000000F0 : 0x000000C0);
   Draw9(pdp, _toFrame, box, 17.0f * s, 41.0f, C_WHITE | 0xFF);
-  PutVCR(pdp, CTString("--") + _strDiffName + "--", box.Center()(1), PIX(box.Min()(2) + 60.0f * s), 30.0f * s,
+  PutVCR(pdp, CTString("--") + strName + "--", box.Center()(1), PIX(box.Min()(2) + 60.0f * s), 30.0f * s,
     C_WHITE | 0xFF, 0, 0);
   // (typed: a letter each 0.012 s - its writing cursor after; wrapped at the panel's width)
-  const CTString strTip = _strDiffTip.Undecorated();
+  const CTString strTip = strText.Undecorated();
   const FLOAT fCap = 18.0f * s;
-  const INDEX ctShown = Min(strTip.Length(), (INDEX)((_pTimer->GetHighPrecisionTimer() - _tvDiffTip).GetSeconds() / 0.012));
+  const INDEX ctShown = Min(strTip.Length(), (INDEX)((_pTimer->GetHighPrecisionTimer() - _tvPanel).GetSeconds() / 0.012));
   const INDEX ctPerLine = Max((INDEX)8, (INDEX)((box.Size()(1) - 80.0f * s) / ((32.0f + FONT_SPACING) * (fCap / FONT_CAP))));
   CTString strShown = strTip;
   strShown.TrimRight(ctShown);
@@ -1521,10 +1625,10 @@ static BOOL NewGameText(const CDrawPort *pdp, const CTString &strText, PIX pixX0
 // (one of the main menu's buttons left - its text drawn now at its box: ULTRAKILL's button drawn instead; FALSE if not one)
 static BOOL DrawButton(const CDrawPort *pdp, const CTString &strText, PIX pixX0, PIX pixY0) {
   if (!_bSet || _iButtons != 1 || !_bFrames || !_bFont) return FALSE;
-  static const INDEX aiLeft[3] = { BTN_SINGLE, BTN_OPTIONS, BTN_QUIT };
-  for (INDEX k = 0; k < 3; k++) {
+  static const INDEX aiLeft[4] = { BTN_SINGLE, BTN_OPTIONS, BTN_QUIT, BTN_UPDATE };
+  for (INDEX k = 0; k < (_bUpdate ? 4 : 3); k++) {
     UBYTE *pub = _apubText[aiLeft[k]];
-    if (strText != BUTTON_TEXTS[aiLeft[k]]) continue;
+    if (strText != At<CTString>(pub, 0)) continue;
     const FLOAT *pf = &At<FLOAT>(pub, OFS_BOX);
     const FLOAT fW = (FLOAT)pdp->GetWidth(), fH = (FLOAT)pdp->GetHeight();
     PIXaabbox2D box(PIX2D(PIX(pf[0] * fW), PIX(pf[1] * fH)), PIX2D(PIX(pf[2] * fW), PIX(pf[3] * fH)));
@@ -1536,9 +1640,24 @@ static BOOL DrawButton(const CDrawPort *pdp, const CTString &strText, PIX pixX0,
     const PIX2D vMid = box.Center();
     ScreenNamed("");
     FLOAT fText;
-    if (!OpenBox(pdp, box, fText)) return TRUE;
+    if (k == 3 ? !OpenUpdate(box, fText) : !OpenBox(pdp, box, fText)) return TRUE;
+    const FLOAT fPart = k == 3 ? update::Part() : -1.0f;
+    if (fPart >= 0.0f) {
+      // (the update under way: as much of it filled as is done, lit or not)
+      const PIX pixIn = PIX(9.0f * s), pixW = PIX((box.Size()(1) - 2 * pixIn) * fPart);
+      (pdp->*_pFill)(box.Min()(1) + pixIn, box.Min()(2) + pixIn, box.Size()(1) - 2 * pixIn, box.Size()(2) - 2 * pixIn, 0x000000C0);
+      if (pixW > 0) {
+        Draw9(pdp, _toFill, PIXaabbox2D(PIX2D(box.Min()(1) + pixIn, box.Min()(2) + pixIn),
+          PIX2D(box.Min()(1) + pixIn + pixW, box.Max()(2) - pixIn)), 11.0f * s, 37.0f, bFocused ? 0x707070FF : 0x404040FF);
+      }
+      Draw9(pdp, _toFrame, box, 17.0f * s, 41.0f, C_WHITE | 0xFF);
+      if (fText > 0.0f) PutVCR(pdp, strText, PIX(vMid(1)), PIX(vMid(2)), 25.0f * s * fText, C_WHITE | 0xFF);
+      if (bFocused) DrawPanel(pdp, update::Title(), update::Text(), TRUE);
+      return TRUE;
+    }
     if (bFocused) Draw9(pdp, _toFill, box, 17.0f * s, 37.0f, C_WHITE | 0xFF);
     else Draw9(pdp, _toFrame, box, 17.0f * s, 41.0f, C_WHITE | 0xFF);
+    if (k == 3 && bFocused) DrawPanel(pdp, update::Title(), update::Text(), TRUE);
     if (fText > 0.0f) {
       PutVCR(pdp, strText, PIX(vMid(1)), PIX(vMid(2)), 25.0f * s * fText, bFocused ? (C_BLACK | 0xFF) : (C_WHITE | 0xFF));
     }
@@ -1554,8 +1673,8 @@ static void LayOut(CDrawPort *pdp) {
   const FLOAT fW = (FLOAT)pdp->GetWidth(), fH = (FLOAT)pdp->GetHeight();
   if (fW <= 0 || fH <= 0) return;
   const FLOAT s = MenuScale(pdp);
-  static const INDEX aiLeft[3] = { BTN_SINGLE, BTN_OPTIONS, BTN_QUIT };
-  for (INDEX k = 0; k < 3; k++) {
+  static const INDEX aiLeft[4] = { BTN_SINGLE, BTN_OPTIONS, BTN_QUIT, BTN_UPDATE };
+  for (INDEX k = 0; k < (_bUpdate ? 4 : 3); k++) {
     FLOAT *pf = &At<FLOAT>(_apubText[aiLeft[k]], OFS_BOX);
     const FLOAT fL = fW * 0.5f - 833.0f * s, fT = MenuY(pdp, 432.0f + 112.0f * k);
     pf[0] = fL / fW;
@@ -1642,6 +1761,118 @@ static void Difficulties(CDrawPort *pdp) {
   }
 };
 
+// The mod's settings a step nearer (the owner, 2027-01-01, a shot of OPTIONS: "can you bring UltraSam's panel nearer, into this
+// menu?"): NETWORK CONNECTION - no network game in the mod, NETWORK away from the main menu on his word - is ULTRASAM, the
+// first row, the one lit as OPTIONS opens; the three above it a row down. Our page at once (D-032), its title ours, BACK to
+// OPTIONS; ADVANCED OPTIONS lists it as before. Sam opens a page by one function of his exe (CVarMenu::ChangeTo: its title,
+// its file, its menu's name), which we have no name for; found by what ADVANCED OPTIONS does: its function sets the one to
+// be called with a page chosen from its list (mov [esi+4Ch], imm32 - the only number in it that's a place in his code), and
+// that one calls ChangeTo (the only call by a relative address in it). Any doubt - NETWORK CONNECTION stays.
+typedef void (*CChangeToPage)(const CTString &strTitle, const CTFileName &fnmPage, const CTString &strMenu);
+static CChangeToPage _pfnChangeToPage = NULL;
+static CActivated _pfnNetwork = NULL;      // (NETWORK CONNECTION's own, put back as the plugin ends; NULL - not ours now)
+static ULONG _ctPages = 0;
+
+// (an address in his exe's code: its executable section)
+static BOOL InCode(ULONG ul) {
+  if (!InExe(ul)) return FALSE;
+  const UBYTE *pub = (const UBYTE *)GetModuleHandleA(NULL);
+  const IMAGE_NT_HEADERS *pnt = (const IMAGE_NT_HEADERS *)(pub + ((const IMAGE_DOS_HEADER *)pub)->e_lfanew);
+  const IMAGE_SECTION_HEADER *psh = IMAGE_FIRST_SECTION(pnt);
+  for (INDEX i = 0; i < pnt->FileHeader.NumberOfSections; i++) {
+    const ULONG ulLo = (ULONG)pub + psh[i].VirtualAddress;
+    if ((psh[i].Characteristics & IMAGE_SCN_MEM_EXECUTE) && ul >= ulLo && ul < ulLo + psh[i].Misc.VirtualSize) return TRUE;
+  }
+  return FALSE;
+};
+
+// (the one place in his code a function names - by a call, or by a number it puts into an object; 0: none, or more than one)
+static ULONG PlaceNamed(ULONG ulFunc, INDEX ctBytes, BOOL bCall) {
+  if (!InCode(ulFunc) || !InCode(ulFunc + ctBytes + 16)) return 0;
+  const UBYTE *pub = (const UBYTE *)ulFunc;
+  ULONG ulFound = 0;
+  for (INDEX i = 0; i < ctBytes; i++) {
+    // (its end: a ret, and what fills the room up to the next one)
+    if (pub[i] == 0xC3 && (pub[i + 1] == 0x90 || pub[i + 1] == 0xCC)) break;
+    ULONG ul = 0;
+    if (bCall) {
+      if (pub[i] == 0xE8) ul = ulFunc + i + 5 + *(const ULONG *)(pub + i + 1);
+    } else if (pub[i] == 0xC7 && (pub[i + 1] & 0x38) == 0 && (pub[i + 1] & 7) != 4) {
+      // (mov dword ptr [register + 8 or 32 bits], imm32)
+      const UBYTE ubMod = pub[i + 1] >> 6;
+      if (ubMod == 1) ul = *(const ULONG *)(pub + i + 3);
+      else if (ubMod == 2) ul = *(const ULONG *)(pub + i + 6);
+    }
+    if (ul == 0 || !InCode(ul)) continue;
+    if (ulFound != 0 && ulFound != ul) return 0;
+    ulFound = ul;
+  }
+  return ulFound;
+};
+
+static const char *OUR_PAGE = "Scripts\\CustomOptions\\UltraSam.cfg";
+
+static void OpenOurPage(void) {
+  _ctPages++;
+  // (Sam's loading of a page ends the game if its file isn't there)
+  const CTFileName fnmPage = CTString(OUR_PAGE);
+  if (FileExists(fnmPage)) _pfnChangeToPage(CTString("ULTRASAM"), fnmPage, CTString("Var"));
+  else At<CActivated>(_apubOP[OP_ADVANCED], OFS_ACTIVATED)();
+};
+
+static void SetOptions(BOOL bOurs) {
+  UBYTE *pub = _apubOP[OP_NETWORK];
+  static CTString strText, strTip;
+  static FLOAT aaf[OP_COUNT][4];
+  // (the menu's first lit: its gm_pmgSelectedByDefault - its first button's start, the dword after its name)
+  ULONG &ulFirst = *(ULONG *)((ULONG)_apubOP[OP_VIDEO] - _ulBase - 0x78);
+  const ULONG ulVideo = (ULONG)_apubOP[OP_VIDEO] - _ulBase, ulOurs = (ULONG)pub - _ulBase;
+  if (bOurs) {
+    for (INDEX b = 0; b < OP_COUNT; b++) memcpy(aaf[b], &At<FLOAT>(_apubOP[b], OFS_BOX), sizeof(aaf[b]));
+    strText = At<CTString>(pub, 0);
+    strTip = At<CTString>(pub, OFS_TIP);
+    _pfnNetwork = At<CActivated>(pub, OFS_ACTIVATED);
+    At<CTString>(pub, 0) = "ULTRASAM";
+    At<CTString>(pub, OFS_TIP) = "the mod's settings: picture, HUD, gameplay, controls, weapons";
+    At<CActivated>(pub, OFS_ACTIVATED) = &OpenOurPage;
+    if (ulFirst == ulVideo) ulFirst = ulOurs;
+  } else {
+    At<CTString>(pub, 0) = strText;
+    At<CTString>(pub, OFS_TIP) = strTip;
+    At<CActivated>(pub, OFS_ACTIVATED) = _pfnNetwork;
+    _pfnNetwork = NULL;
+    if (ulFirst == ulOurs) ulFirst = ulVideo;
+  }
+  // (the rows from the top: theirs - or ours first, the three above it a row down)
+  static const INDEX aiOurs[OP_COUNT] = { OP_NETWORK, OP_VIDEO, OP_AUDIO, OP_PLAYERS, OP_PATCH, OP_ADVANCED, OP_ADDON };
+  for (INDEX k = 0; k < OP_COUNT; k++) {
+    const INDEX b = bOurs ? aiOurs[k] : k;
+    const INDEX bUp = bOurs ? aiOurs[(k + OP_COUNT - 1) % OP_COUNT] : (k + OP_COUNT - 1) % OP_COUNT;
+    const INDEX bDown = bOurs ? aiOurs[(k + 1) % OP_COUNT] : (k + 1) % OP_COUNT;
+    memcpy(&At<FLOAT>(_apubOP[b], OFS_BOX), aaf[k], sizeof(aaf[k]));
+    At<ULONG>(_apubOP[b], OFS_UP) = (ULONG)_apubOP[bUp] - _ulBase;
+    At<ULONG>(_apubOP[b], OFS_DOWN) = (ULONG)_apubOP[bDown] - _ulBase;
+  }
+};
+
+// (once, the buttons found)
+static void OptionsButton(void) {
+  if (!_bOP || _pfnNetwork != NULL) return;
+  const ULONG ulChosen = PlaceNamed(At<ULONG>(_apubOP[OP_ADVANCED], OFS_ACTIVATED), 0x200, FALSE);
+  const ULONG ulChange = ulChosen != 0 ? PlaceNamed(ulChosen, 0x100, TRUE) : 0;
+  if (ulChange == 0) {
+    CPrintF(SB_TAG " menu style: no way to a page of settings as known - NETWORK CONNECTION stays\n");
+    _bOP = FALSE;
+    return;
+  }
+  _pfnChangeToPage = (CChangeToPage)ulChange;
+  SetOptions(TRUE);
+};
+
+static void OptionsBack(void) {
+  if (_pfnNetwork != NULL) SetOptions(FALSE);
+};
+
 static BOOL PauseCheck(void);
 
 // (Sam's buttons looked for once - the style's need or the pause menu's, whichever's first: 1 found, -1 not)
@@ -1655,7 +1886,10 @@ static BOOL Found(void) {
     US_LOG_PROBLEM(!bFound, SB_TAG " menu style: the main menu's buttons %s (%.0f ms)\n",
       bFound ? "found" : "not found - left as they are", _fButtonsMs);
     // (the game's menu's as Sam made them - before anything's changed)
-    if (bFound) PauseCheck();
+    if (bFound) {
+      PauseCheck();
+      OptionsButton();
+    }
   }
   return _iFound > 0;
 };
@@ -1681,7 +1915,6 @@ static void UpdateButtons(void) {
 // functions Sam's - checked once, each somewhere in his exe - put back as the rules go off and as the plugin ends.
 // RESTART MISSION and QUIT MISSION ask first, as ULTRAKILL's: Sam's own question (STOP GAME's), its words ULTRAKILL's and,
 // for the restart, its YES ours. A button done - the menu closed by an Escape posted to Sam's window: his own way back.
-typedef void (*CActivated)(void);
 static BOOL _bPauseOk = FALSE;      // Sam's game menu as known (checked once)
 static CActivated _apfnIG[IG_COUNT];
 static CTString _astrIGText[IG_COUNT], _astrIGTip[IG_COUNT];
@@ -1838,6 +2071,7 @@ void OnFrame(CDrawPort *pdp) {
   _iFrame++;
   // (the game's menu as ULTRAKILL's pause menu - its rules', the style on or not)
   PauseMenu();
+  update::OnFrame(_iMainFrame == _iFrame - 1);
   if (!ThemeVar()) return;
   // (the labels' texts, as the menu took them at its start)
   static BOOL bLabels = FALSE;
@@ -1869,6 +2103,7 @@ void OnFrame(CDrawPort *pdp) {
   // (three difficulties, the style on or not: Sam's buttons looked for here too, once)
   if (GetGameAPI()->IsMenuOn() && Found()) Difficulties(pdp);
   if (_bSet) {
+    UpdateButton();
     LayOut(pdp);
     if (_iButtons == 1) {
       SinglePlayer();
@@ -1910,7 +2145,8 @@ CTString Status(void) {
     _bCF ? "found" : "not found", _ctResumes, _ctCheckpoints, _ctRestartAsks, _ctRestarts, _ctQuitAsks,
     GetGameAPI()->IsMenuOn() ? "yes" : "no", _bPauseOk ? At<CTString>(_apubIG[IG_QUICKLOAD], 0).str_String : "",
     _bCF ? At<CTString>(_apubCF[CF_YES] - _iButtonSize, 0).str_String : "",
-    _bCF ? At<CTString>(_apubCF[CF_YES], 0).str_String : "", _bCF ? At<CTString>(_apubCF[CF_NO], 0).str_String : "");
+    _bCF ? At<CTString>(_apubCF[CF_YES], 0).str_String : "", _bCF ? At<CTString>(_apubCF[CF_NO], 0).str_String : "")
+    + CTString(0, "; the options' ULTRASAM %s, opened %u times", _pfnNetwork != NULL ? "there" : "NOT there", _ctPages);
 };
 
 }; // namespace

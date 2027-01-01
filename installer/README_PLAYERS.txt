@@ -1,4 +1,4 @@
-UltraSam 1.0 - ULTRAKILL's gameplay in Serious Sam Classic: The Second Encounter
+UltraSam 1.1 - ULTRAKILL's gameplay in Serious Sam Classic: The Second Encounter
 by kaelthxs, made with Claude Code (AI). Free, GPL-2.0. https://github.com/kaelthxss/UltraSam
 
 V1's movement, weapons, arms, style meter and HUD in Sam's levels and against Sam's hordes - TSE's campaign and TFE's
@@ -22,11 +22,14 @@ INSTALL
 
 KEYS: Shift - dash, Ctrl - slide (slam in the air), F - punch and parry, G - change arm, R - Whiplash, 1 2 3 4 X -
 weapons, Q - next variant, right mouse - alternate fire. Moving, jumping and looking are Sam's own keys.
-SETTINGS, all the keys too: in the game - Options -> Advanced options -> UltraSam.
+SETTINGS, all the keys too: in the game - Options -> UltraSam.
 
-UPDATE (an older UltraSam installed): run the new UltraSamSetup.exe and press Update - no need to uninstall
-first. Your level records, your own checkpoints and settings stay. The files from ULTRAKILL are made again
-only where the new version changed them - when it changed none, it takes seconds.
+UPDATE: when a new version is out, the main menu has an UPDATE button. Press it: the game loads the new version,
+closes, updates and starts again. By hand (from 1.0, or with no internet): run the new UltraSamSetup.exe and press
+Update - no need to uninstall first. Either way your level records, your own checkpoints and settings stay. The files
+from ULTRAKILL are made again only where the new version changed them - when it changed none, it takes seconds.
+To know of a new version the game asks GitHub at each start, as a browser opening a page does; nothing about you is
+sent. Off: Options -> UltraSam -> Look for updates.
 UNINSTALL: run UltraSamSetup.exe and press Uninstall. Only UltraSam's files go; the game and Classics Patch stay.
 After an ULTRAKILL update nothing breaks: the files were made once. If the setup can't make them from a newer
 ULTRAKILL, it shows how to let Steam download the version the mod was checked with.
@@ -37,7 +40,7 @@ Mods\UltraSam\Strazh.txt too.
 
 -------------------------------------------------------------------------------------------------------------------
 
-UltraSam 1.0 - геймплей ULTRAKILL в Serious Sam Classic: The Second Encounter
+UltraSam 1.1 - геймплей ULTRAKILL в Serious Sam Classic: The Second Encounter
 Автор kaelthxs, сделано вместе с Claude Code (ИИ). Бесплатно, GPL-2.0. https://github.com/kaelthxss/UltraSam
 
 Движение V1, оружие, руки, стиль и HUD - на уровнях Сэма и против его орд: кампания TSE и уровни TFE (из TSE).
@@ -62,11 +65,14 @@ UltraSam 1.0 - геймплей ULTRAKILL в Serious Sam Classic: The Second Enc
 КЛАВИШИ: Shift - рывок, Ctrl - подкат (в воздухе - слэм), F - удар и парирование, G - сменить руку, R - Whiplash,
 1 2 3 4 X - оружие, Q - следующий вариант, правая кнопка мыши - альтернативный огонь. Ходьба, прыжок и обзор -
 обычные клавиши Сэма.
-НАСТРОЙКИ, и все клавиши тоже: в игре - Настройки -> Дополнительные -> UltraSam.
+НАСТРОЙКИ, и все клавиши тоже: в игре - Options -> UltraSam.
 
-ОБНОВЛЕНИЕ (уже стоит старый UltraSam): запусти новый UltraSamSetup.exe и нажми «Обновить» - удалять старый
-не нужно. Рекорды уровней, свои чекпоинты и настройки останутся. Файлы из ULTRAKILL делаются заново только
-там, где их поменяла новая версия - если нигде, обновление займёт секунды.
+ОБНОВЛЕНИЕ: когда выходит новая версия, в главном меню появляется кнопка UPDATE. Нажми - игра сама скачает новую
+версию, закроется, обновится и запустится снова. Руками (с версии 1.0 или без интернета): запусти новый
+UltraSamSetup.exe и нажми «Обновить», удалять старый не нужно. В обоих случаях рекорды уровней, свои чекпоинты и
+настройки останутся. Файлы из ULTRAKILL делаются заново только там, где их поменяла новая версия - если нигде,
+обновление займёт секунды. Чтобы узнать о новой версии, игра при запуске спрашивает GitHub, как браузер, когда
+открывает страницу; о тебе ничего не отправляется. Выключить: Options -> UltraSam -> Look for updates.
 УДАЛЕНИЕ: запусти UltraSamSetup.exe и нажми «Удалить». Уходят только файлы UltraSam; игра и Classics Patch остаются.
 Обновление ULTRAKILL ничего не ломает: файлы сделаны один раз. Если из новой версии ULTRAKILL их сделать не
 получится, установщик покажет, как скачать через Steam версию, с которой мод проверен.

@@ -109,6 +109,8 @@ def players_dll(dll: Path):
     if ours:
         raise SystemExit(f"{dll} is our PC's build ({', '.join(x.decode() for x in ours)} in it): "
                          "plugin/build.sh public makes the players'")
+    if f"UltraSam/{VERSION}\0".encode("utf-16le") not in b:
+        raise SystemExit(f"{dll} isn't {VERSION}'s: plugin/Source/Version.h and installer/ultrasam_setup.py differ")
 
 
 def payload(out: Path, dll: Path):
