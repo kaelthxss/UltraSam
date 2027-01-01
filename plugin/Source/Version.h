@@ -3,8 +3,8 @@
 #ifndef ULTRASAM_VERSION_H
 #define ULTRASAM_VERSION_H
 
-#define ULTRASAM_VERSION "1.1"
-#define ULTRASAM_VERSION_W L"1.1"
-#define ULTRASAM_VERSION_NUMBER MakeVersion(1, 1, 0)
+#define ULTRASAM_VERSION "1.1.1"
+#define ULTRASAM_VERSION_W L"1.1.1"
+#define ULTRASAM_VERSION_NUMBER MakeVersion(1, 1, 1)
 
 #endif

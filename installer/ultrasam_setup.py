@@ -36,7 +36,7 @@ import zipfile
 from pathlib import Path
 
 # (the plugin's too: plugin/Source/Version.h)
-VERSION = "1.1"
+VERSION = "1.1.1"
 APP_TSE, APP_UK = "41060", "1229490"
 # ULTRAKILL's builds the extraction was checked on (Steam's buildid) - and the one Steam can fetch again (PLAN M7.2)
 UK_CHECKED = {"22957324"}
@@ -72,7 +72,7 @@ TEXTS = {
         "uk_depot": "проверенная версия, скачанная Steam",
         "cp_ok": "Classics Patch 1.10 стоит",
         "cp_missing": "Classics Patch не стоит — поставлю 1.10 (он внутри установщика)",
-        "cp_old": "Classics Patch {v} — поставлю 1.10 поверх",
+        "cp_old": "Classics Patch {old} — поставлю 1.10 поверх",
         "cp_other": "Classics Patch другой версии",
         "cp_over": "Поставить Classics Patch 1.10 поверх (мод проверен с ним)",
         "laa": "Дать игре 4 ГБ памяти (флаг в SeriousSam_Custom.exe; без него длинные сессии могут вылетать)",
@@ -137,7 +137,7 @@ TEXTS = {
         "uk_depot": "the checked version, downloaded by Steam",
         "cp_ok": "Classics Patch 1.10 is installed",
         "cp_missing": "Classics Patch isn't installed — will install 1.10 (it's in the setup)",
-        "cp_old": "Classics Patch {v} — will install 1.10 over it",
+        "cp_old": "Classics Patch {old} — will install 1.10 over it",
         "cp_other": "Classics Patch of another version",
         "cp_over": "Install Classics Patch 1.10 over it (the mod is checked with it)",
         "laa": "Let the game use 4 GB of memory (a flag in SeriousSam_Custom.exe; long sessions may crash without it)",
@@ -190,6 +190,30 @@ TEXTS = {
 }
 
 
+def say(lang, key, /, **kw):
+    """a text of ours with its values in; {v} is this version. (A caller's own v, given beside it by name, ended the window before anyone saw it -
+    for everyone with a Classics Patch 1.9.4, in 1.0 and 1.1: github.com/kaelthxss/UltraSam/issues/1)"""
+    return TEXTS[lang][key].format(**{"v": VERSION, **kw})
+
+
+def log_path():
+    return Path(tempfile.gettempdir()) / "UltraSam_setup.log"
+
+
+def looked(look, unknown, *args):
+    """look(*args) - or unknown, if it fell: what of the player's computer can't be seen (a file another program holds, a list of Steam's like
+    no other) is what we don't know, not the window's end. What it fell on: in the setup's log"""
+    try:
+        return look(*args)
+    except Exception:
+        try:
+            with open(log_path(), "a", encoding="utf-8") as f:
+                f.write(f"--- {time.strftime('%Y-%m-%d %H:%M:%S')} {look.__name__} fell, {unknown!r} taken\n{traceback.format_exc()}")
+        except OSError:
+            pass
+        return unknown
+
+
 def system_lang():
     try:
         lang = locale.windows_locale.get(ctypes.windll.kernel32.GetUserDefaultUILanguage(), "")
@@ -223,7 +247,7 @@ def steam_libraries(root):
     seen, out = set(), []
     for lib in libs:
         k = os.path.normcase(str(lib))
-        if k not in seen and lib.is_dir():
+        if k not in seen and os.path.isdir(lib):      # (pathlib's own raises at a drive that's locked)
             seen.add(k)
             out.append(lib)
     return out
@@ -265,11 +289,11 @@ def gog_tse():
 
 
 def is_tse(d):
-    return d is not None and (Path(d) / "Bin" / "EntitiesMP.dll").is_file()
+    return d is not None and os.path.isfile(Path(d) / "Bin" / "EntitiesMP.dll")
 
 
 def is_uk(d):
-    return d is not None and (Path(d) / "ULTRAKILL_Data" / "StreamingAssets" / "aa" / "StandaloneWindows64").is_dir()
+    return d is not None and os.path.isdir(Path(d) / "ULTRAKILL_Data" / "StreamingAssets" / "aa" / "StandaloneWindows64")
 
 
 def uk_build(d):
@@ -285,10 +309,13 @@ def uk_build(d):
     return ""
 
 
-def find_games():
-    """{'tse': (folder, how), 'uk': (folder, build), 'uk_depot': folder or None}"""
-    found = {"tse": (None, ""), "uk": (None, ""), "uk_depot": None}
-    root = steam_root()
+NO_GAMES = {"tse": (None, ""), "uk": (None, ""), "uk_depot": None}
+
+
+def find_games(steam=None):
+    """{'tse': (folder, how), 'uk': (folder, build), 'uk_depot': folder or None}; steam: a folder to take for Steam's (a test's)"""
+    found = dict(NO_GAMES)
+    root = Path(steam) if steam else steam_root()
     libs = steam_libraries(root) if root else []
     d, _ = steam_app(libs, APP_TSE)
     if is_tse(d):
@@ -333,7 +360,9 @@ def installed(tse):
     by hand), or None"""
     tse = Path(tse)
     try:
-        return json.loads((tse / "Mods" / "UltraSam" / "Install.json").read_text(encoding="utf-8"))
+        r = json.loads((tse / "Mods" / "UltraSam" / "Install.json").read_text(encoding="utf-8"))
+        if isinstance(r, dict):
+            return r
     except (OSError, ValueError):
         pass
     return {} if (tse / "Bin" / "Plugins" / "UltraSam.dll").is_file() else None
@@ -453,7 +482,7 @@ def make_shortcut(tse: Path):
 # ---------------------------------------------------------------- installing
 
 class Abort(Exception):
-    def __init__(self, key, **kw):
+    def __init__(self, key, /, **kw):
         super().__init__(key)
         self.key, self.kw = key, kw
 
@@ -463,7 +492,7 @@ class Installer:
 
     def __init__(self, payload: Path, post):
         self.payload, self.post = payload, post
-        self.log_path = Path(tempfile.gettempdir()) / "UltraSam_setup.log"
+        self.log_path = log_path()
         self.log_file = open(self.log_path, "a", encoding="utf-8")
         self.log(f"--- UltraSam {VERSION} setup, {time.strftime('%Y-%m-%d %H:%M:%S')}")
 
@@ -664,11 +693,7 @@ class Installer:
         if game_running():
             raise Abort("running")
         mod = tse / "Mods" / "UltraSam"
-        record = {}
-        try:
-            record = json.loads((mod / "Install.json").read_text(encoding="utf-8"))
-        except (OSError, ValueError):
-            pass
+        record = installed(tse) or {}
         if not mod.is_dir() and not (tse / "Bin" / "Plugins" / "UltraSam.dll").exists():
             raise Abort("not_installed")
         # the exe's original back (D-043) - if it's still the one we flagged
@@ -709,7 +734,7 @@ class Installer:
 # ---------------------------------------------------------------- the window
 
 class Window:
-    def __init__(self, payload: Path, update: dict = None):
+    def __init__(self, payload: Path, update: dict = None, steam: str = None):
         import tkinter as tk
         from tkinter import ttk
         self.tk, self.ttk = tk, ttk
@@ -723,7 +748,7 @@ class Window:
         except tk.TclError:
             pass
         self.root.minsize(640, 520)
-        self.games = find_games()
+        self.games = looked(find_games, NO_GAMES, steam)
         tse0 = self.games["tse"][0]
         uk0 = self.games["uk"][0]
         # (a checked version Steam downloaded: it, rather than an installed one not checked)
@@ -773,8 +798,8 @@ class Window:
         self.root.focus_force()
         self.run(job)
 
-    def t(self, key, **kw):
-        return TEXTS[self.lang][key].format(v=VERSION, **kw)
+    def t(self, key, /, **kw):
+        return say(self.lang, key, **kw)
 
     def build(self):
         tk, ttk = self.tk, self.ttk
@@ -880,15 +905,15 @@ class Window:
         elif not ok_uk:
             s = self.t("bad_uk")
         else:
-            b = uk_build(Path(uk))
+            b = looked(uk_build, "", Path(uk))
             s = self.t("uk_depot") if b == "depot" else self.t("uk_checked", b=b) if b in UK_CHECKED \
                 else self.t("uk_other", b=b or "?")
         self.w["uk_state"].configure(text=s)
         self.w["cp_over"].pack_forget()
         if ok_tse:
-            cp = classics_patch(Path(tse), self.payload)
+            cp = looked(classics_patch, "?", Path(tse), self.payload)
             self.w["cp_state"].configure(text=self.t("cp_ok") if cp == "ok" else self.t("cp_missing") if cp == "missing"
-                                         else self.t("cp_old", v=cp) if cp != "?" else self.t("cp_other"))
+                                         else self.t("cp_old", old=cp) if cp != "?" else self.t("cp_other"))
             if cp == "?":
                 self.w["cp_over"].pack(anchor="w", after=self.w["cp_state"])
         else:
@@ -1058,7 +1083,7 @@ def cli(argv, payload):
             inst.install(Path(a.install), uk, {"laa": not a.no_laa, "shortcut": not a.no_shortcut, "cp_over": a.cp_over,
                                                "rebuild": a.rebuild_assets})
     except Abort as e:
-        print("STOPPED: " + TEXTS["en"][e.key].format(v=VERSION, **e.kw), flush=True)
+        print("STOPPED: " + say("en", e.key, **e.kw), flush=True)
         return 1
     return 0
 
@@ -1085,7 +1110,7 @@ def main():
         ctypes.windll.shcore.SetProcessDpiAwareness(1)
     except Exception:
         pass
-    w = Window(payload, update_args(argv))
+    w = Window(payload, update_args(argv), argv[argv.index("--steam") + 1] if "--steam" in argv else None)
     if "--lang" in argv:
         w.lang = argv[argv.index("--lang") + 1]
         w.texts()

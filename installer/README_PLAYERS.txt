@@ -1,4 +1,4 @@
-UltraSam 1.1 - ULTRAKILL's gameplay in Serious Sam Classic: The Second Encounter
+UltraSam 1.1.1 - ULTRAKILL's gameplay in Serious Sam Classic: The Second Encounter
 by kaelthxs, made with Claude Code (AI). Free, GPL-2.0. https://github.com/kaelthxss/UltraSam
 
 V1's movement, weapons, arms, style meter and HUD in Sam's levels and against Sam's hordes - TSE's campaign and TFE's
@@ -15,8 +15,8 @@ YOU NEED
 INSTALL
 1. Unzip this folder anywhere.
 2. Run UltraSamSetup.exe. It finds both games by itself (or choose their folders), then press Install.
-   It puts in Serious Sam Classics Patch 1.10 if it isn't there, the mod, and makes ULTRAKILL's files for it
-   (a few minutes). If Windows says it protected your PC: More info -> Run anyway (the setup isn't signed).
+   It puts in Serious Sam Classics Patch 1.10 if it isn't there (over an older one, too), the mod, and makes
+   ULTRAKILL's files for it (a few minutes). If Windows says it protected your PC: More info -> Run anyway (the setup isn't signed).
 3. Start the game with the UltraSam shortcut on the desktop (or Bin\SeriousSam_Custom.exe in the game's folder).
    The game must run in OpenGL (Options -> Video options -> Driver: OpenGL).
 
@@ -40,7 +40,7 @@ Mods\UltraSam\Strazh.txt too.
 
 -------------------------------------------------------------------------------------------------------------------
 
-UltraSam 1.1 - геймплей ULTRAKILL в Serious Sam Classic: The Second Encounter
+UltraSam 1.1.1 - геймплей ULTRAKILL в Serious Sam Classic: The Second Encounter
 Автор kaelthxs, сделано вместе с Claude Code (ИИ). Бесплатно, GPL-2.0. https://github.com/kaelthxss/UltraSam
 
 Движение V1, оружие, руки, стиль и HUD - на уровнях Сэма и против его орд: кампания TSE и уровни TFE (из TSE).
@@ -56,8 +56,8 @@ UltraSam 1.1 - геймплей ULTRAKILL в Serious Sam Classic: The Second Enc
 УСТАНОВКА
 1. Распакуй эту папку куда угодно.
 2. Запусти UltraSamSetup.exe. Он сам найдёт обе игры (или укажи их папки) - нажми «Установить».
-   Он поставит Serious Sam Classics Patch 1.10, если его нет, сам мод и сделает для него файлы из ULTRAKILL
-   (несколько минут). Если Windows скажет, что защитила компьютер: «Подробнее» -> «Выполнить в любом случае»
+   Он поставит Serious Sam Classics Patch 1.10, если его нет (и поверх старого тоже), сам мод и сделает для него
+   файлы из ULTRAKILL (несколько минут). Если Windows скажет, что защитила компьютер: «Подробнее» -> «Выполнить в любом случае»
    (установщик не подписан).
 3. Запускай игру ярлыком UltraSam на рабочем столе (или Bin\SeriousSam_Custom.exe в папке игры).
    Игра должна работать в OpenGL (Options -> Video options -> Driver: OpenGL).
