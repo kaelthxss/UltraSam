@@ -168,3 +168,6 @@ Devolver Digital.
 ## Связь
 
 Вопросы, идеи или просто поболтать: Discord kaelthxs — [KaelPunks](https://discord.com/invite/bUgJEfY).
+
+Если вдруг захочется подкинуть автору монетку: [DonationAlerts](https://www.donationalerts.com/r/kaelthxs) ·
+[destream](https://destream.net/live/kaelthxs/donate). Взамен ничего не открывается: мод бесплатный, и в нём уже всё есть.

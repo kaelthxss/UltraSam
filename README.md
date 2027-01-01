@@ -128,9 +128,6 @@ you quit, the game's settings file has yours again. Start the game the usual way
 **Does it go online?** Once at each start: it asks GitHub for the newest version's number, the way a browser opens a page. Nothing about
 you is sent. To turn it off: **Options → UltraSam → Look for updates**.
 
-**Does it go online?** Once at each start: it asks GitHub for the newest version's number, the way a browser opens a page. Nothing about
-you is sent. To turn it off: **Options → UltraSam → Look for updates**.
-
 **Other gameplay plugins?** Take them out of `Bin\Plugins` first. SeriousHL and UltraSam both want the player.
 
 **I fell into deep water and can't swim up.** V1 doesn't swim, it walks along the bottom. Restart from the checkpoint. In
@@ -170,3 +167,6 @@ Croteam or Devolver Digital.
 ## Contact
 
 Questions, ideas or just a chat: kaelthxs is on Discord, [KaelPunks](https://discord.com/invite/bUgJEfY).
+
+If you ever feel like tossing the author a coin: [DonationAlerts](https://www.donationalerts.com/r/kaelthxs) ·
+[destream](https://destream.net/live/kaelthxs/donate). It unlocks nothing: the mod is free, and everything is already in it.
